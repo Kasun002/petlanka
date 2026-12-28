@@ -1,0 +1,8 @@
+# Local development image shared by backend, client and admin (see docker-compose.yml)
+FROM node:22-alpine
+RUN corepack enable
+WORKDIR /app
+COPY . .
+RUN pnpm install --frozen-lockfile \
+  && pnpm --filter @petlanka/types --filter @petlanka/i18n build \
+  && pnpm --filter @petlanka/backend db:generate

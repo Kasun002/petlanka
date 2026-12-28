@@ -2,14 +2,20 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [master]
   pull_request:
-    branches: [main, develop]
+    branches: [master]
 
 jobs:
   ci:
     name: Build, Lint, Test
     runs-on: ubuntu-latest
+
+    # throwaway values for the CI database and test tokens only
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/petlanka_test
+      JWT_SECRET: ci_only_access_secret_not_for_real_use
+      JWT_REFRESH_SECRET: ci_only_refresh_secret_not_for_real_use
 
     services:
       postgres:
@@ -36,9 +42,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
+        uses: pnpm/action-setup@v4 # version comes from packageManager in package.json
 
       - name: Get pnpm store directory
         id: pnpm-cache
@@ -54,21 +58,22 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma client
+        run: pnpm --filter @petlanka/backend db:generate
+
+      - name: Build packages
+        run: pnpm --filter "./packages/*" build
+
       - name: Lint
         run: pnpm lint
 
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Build packages
-        run: pnpm --filter @petlanka/types build
-
       - name: Unit tests
         run: pnpm test:unit
 
       - name: Integration tests
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/petlanka_test
         run: |
           pnpm --filter @petlanka/backend db:migrate:deploy
           pnpm --filter @petlanka/backend test:integration
@@ -80,6 +85,4 @@ jobs:
         run: pnpm --filter @petlanka/e2e install-browsers
 
       - name: E2E tests
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/petlanka_test
         run: pnpm test:e2e
