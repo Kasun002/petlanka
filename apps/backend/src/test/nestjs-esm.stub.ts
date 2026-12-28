@@ -13,11 +13,14 @@ export class JwtService {
 // ── @nestjs/passport ─────────────────────────────────────────────────────────
 // AuthGuard and PassportStrategy are only needed as base classes / DI tokens.
 // Controller tests override JwtGuard entirely, so the real Passport logic never runs.
-export const AuthGuard = (_strategy: string) =>
+type Guard = new () => { canActivate(): boolean };
+type Strategy = new (...args: unknown[]) => unknown;
+
+export const AuthGuard = (_strategy: string): Guard =>
   class {
-    canActivate() {
+    canActivate(): boolean {
       return true;
     }
   };
 
-export const PassportStrategy = (Strategy: new (...args: unknown[]) => unknown) => Strategy;
+export const PassportStrategy = (strategy: Strategy): Strategy => strategy;

@@ -5,8 +5,7 @@ import {
   HttpStatus,
   Post,
   UnauthorizedException,
-  UseGuards,
-} from '@nestjs/common';
+  UseGuards, Logger } from '@nestjs/common';
 import { AuthService } from '../../auth/auth.service';
 import { JwtGuard } from '../../auth/guards/jwt.guard';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
@@ -24,6 +23,8 @@ import { PrismaService } from '../../../prisma/prisma.service';
 
 @Controller({ path: 'client/auth', version: '1' })
 export class ClientAuthController {
+  private readonly logger = new Logger(ClientAuthController.name);
+
   constructor(
     private readonly auth: AuthService,
     private readonly prisma: PrismaService,
@@ -44,7 +45,7 @@ export class ClientAuthController {
 
     const code = await this.auth.generateOtp(user.id);
     // ponytail: OTP delivery via console.log — replace with SMS/email provider
-    console.log(`[OTP] ${dto.phone ?? dto.email}: ${code}`);
+    this.logger.log(`[OTP] ${dto.phone ?? dto.email}: ${code}`);
 
     return { message: 'OTP sent', expiresInSeconds: 300 };
   }

@@ -1,0 +1,92 @@
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { authMock, createClientAuthApp } from '../../../test/client-auth-app';
+import { prismaMock } from '../../../test/prisma-mock';
+
+describe('ClientAuthController OTP', () => {
+  let app: INestApplication;
+
+  beforeAll(async () => {
+    app = await createClientAuthApp();
+  });
+
+  afterAll(() => app.close());
+  afterEach(() => jest.clearAllMocks());
+
+  // ─── POST /v1/client/auth/otp/request ──────────────────────────────────────
+
+  describe('POST /v1/client/auth/otp/request', () => {
+    it('returns 201 with message and expiresInSeconds', async () => {
+      prismaMock.user.upsert.mockResolvedValue({ id: 'user-1' });
+      authMock.generateOtp.mockResolvedValue('123456');
+
+      const res = await request(app.getHttpServer())
+        .post('/v1/client/auth/otp/request')
+        .send({ phone: '+94771234567' })
+        .expect(201);
+
+      expect(res.body).toMatchObject({ message: 'OTP sent', expiresInSeconds: 300 });
+    });
+
+    it('returns 401 when neither email nor phone provided', async () => {
+      await request(app.getHttpServer())
+        .post('/v1/client/auth/otp/request')
+        .send({})
+        .expect(401);
+    });
+  });
+
+  // ─── POST /v1/client/auth/otp/verify ───────────────────────────────────────
+
+  describe('POST /v1/client/auth/otp/verify', () => {
+    it('returns 201 with tokens and isNewUser=true for new user', async () => {
+      authMock.verifyOtp.mockResolvedValue(true);
+      prismaMock.user.findFirst.mockResolvedValue({ id: 'user-1', fullName: null });
+      authMock.issueTokens.mockResolvedValue({
+        accessToken: 'acc',
+        refreshToken: 'ref',
+        expiresIn: 900,
+      });
+
+      const res = await request(app.getHttpServer())
+        .post('/v1/client/auth/otp/verify')
+        .send({ phone: '+94771234567', code: '123456' })
+        .expect(201);
+
+      expect(res.body).toMatchObject({ accessToken: 'acc', isNewUser: true });
+    });
+
+    it('returns 201 with isNewUser=false for returning user', async () => {
+      authMock.verifyOtp.mockResolvedValue(true);
+      prismaMock.user.findFirst.mockResolvedValue({ id: 'user-1', fullName: 'Kasun Perera' });
+      authMock.issueTokens.mockResolvedValue({
+        accessToken: 'acc',
+        refreshToken: 'ref',
+        expiresIn: 900,
+      });
+
+      const res = await request(app.getHttpServer())
+        .post('/v1/client/auth/otp/verify')
+        .send({ phone: '+94771234567', code: '123456' })
+        .expect(201);
+
+      expect(res.body.isNewUser).toBe(false);
+    });
+
+    it('returns 401 for invalid OTP code', async () => {
+      authMock.verifyOtp.mockResolvedValue(false);
+
+      await request(app.getHttpServer())
+        .post('/v1/client/auth/otp/verify')
+        .send({ phone: '+94771234567', code: '000000' })
+        .expect(401);
+    });
+
+    it('returns 400 when code is not 6 digits', async () => {
+      await request(app.getHttpServer())
+        .post('/v1/client/auth/otp/verify')
+        .send({ phone: '+94771234567', code: '12' })
+        .expect(400);
+    });
+  });
+});
