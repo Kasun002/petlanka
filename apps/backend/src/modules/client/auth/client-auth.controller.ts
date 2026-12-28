@@ -15,18 +15,24 @@ import {
   AuthenticatedUser,
   OtpRequestResponse,
   OtpVerifyResponse,
+  EventType as ET,
+  type DomainEvent,
+  type UserRegisteredPayload,
 } from '@petlanka/types';
 import { RequestOtpDto } from './dto/request-otp.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { RegisterClientDto } from './dto/register-client.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { KafkaProducerService } from '../../shared/kafka/kafka-producer.service';
+import { randomUUID } from 'crypto';
 
 @Controller({ path: 'client/auth', version: '1' })
 export class ClientAuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly prisma: PrismaService,
+    private readonly kafka: KafkaProducerService,
   ) {}
 
   @Post('otp/request')
@@ -68,7 +74,7 @@ export class ClientAuthController {
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: RegisterClientDto,
   ): Promise<{ id: string; fullName: string | null }> {
-    return this.prisma.user.update({
+    const updated = await this.prisma.user.update({
       where: { id: user.id },
       data: {
         fullName: dto.fullName,
@@ -79,8 +85,19 @@ export class ClientAuthController {
         streetAddress: dto.streetAddress,
         isVerified: true,
       },
-      select: { id: true, fullName: true },
+      select: { id: true, fullName: true, phone: true, email: true },
     });
+
+    const event: DomainEvent<UserRegisteredPayload> = {
+      eventId: randomUUID(),
+      eventType: ET.USER_REGISTERED,
+      source: 'api',
+      occurredAt: new Date().toISOString(),
+      payload: { userId: updated.id, phone: updated.phone ?? undefined, email: updated.email ?? undefined },
+    };
+    void this.kafka.emit(event);
+
+    return { id: updated.id, fullName: updated.fullName };
   }
 
   @Post('refresh')

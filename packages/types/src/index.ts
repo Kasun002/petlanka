@@ -3,6 +3,8 @@
 
 export * from './auth';
 export * from './validation';
+export * from './client';
+export * from './events';
 
 // Static Sri Lanka address reference data — used by client AddressFields and backend address validation.
 export { default as provinces } from './data/provinces.json';

@@ -1,0 +1,9 @@
+node_modules
+.git
+.turbo
+**/dist
+**/generated
+**/.env
+**/*.local
+**/coverage
+**/node_modules

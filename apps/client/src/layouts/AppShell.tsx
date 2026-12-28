@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -6,12 +6,18 @@ import LanguageSwitcher from '../components/ui/LanguageSwitcher';
 import NotificationPanel from '../components/notifications/NotificationPanel';
 import notificationsData from '../data/notifications.json';
 import type { ClientNotification } from '../types/notification';
+import { getMe } from '../services/api/users';
 
 export default function AppShell() {
-  useAuth();
+  const { user, profile, setProfile } = useAuth();
   const { t } = useTranslation('shell');
-  // ponytail: replace with user.fullName from /me when endpoint exists
-  const name = 'there';
+  const name = profile?.fullName ?? 'there';
+
+  useEffect(() => {
+    if (user && !profile) {
+      getMe().then(setProfile).catch(() => { /* non-critical */ });
+    }
+  }, [user, profile, setProfile]);
 
   const [notifs, setNotifs] = useState<ClientNotification[]>(notificationsData as ClientNotification[]);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -119,7 +125,7 @@ export default function AppShell() {
           <LanguageSwitcher />
           {bellButton('#0F7A63', 'bg-white border border-black/[0.1] shadow-sm hover:bg-surface')}
           <div className="w-[38px] h-[38px] rounded-[10px] bg-primary flex items-center justify-center text-white font-bold text-[13px]">
-            KP
+            {profile?.fullName ? profile.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase() : '?'}
           </div>
         </div>
       </header>

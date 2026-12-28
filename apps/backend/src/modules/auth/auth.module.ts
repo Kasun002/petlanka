@@ -6,6 +6,7 @@ import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtGuard } from './guards/jwt.guard';
 import { RolesGuard } from './guards/roles.guard';
+import { ClientTypeGuard } from './guards/client-type.guard';
 
 @Module({
   imports: [
@@ -18,7 +19,7 @@ import { RolesGuard } from './guards/roles.guard';
       }),
     }),
   ],
-  providers: [AuthService, JwtStrategy, JwtGuard, RolesGuard],
-  exports: [AuthService, JwtGuard, RolesGuard, JwtModule],
+  providers: [AuthService, JwtStrategy, JwtGuard, RolesGuard, ClientTypeGuard],
+  exports: [AuthService, JwtGuard, RolesGuard, ClientTypeGuard, JwtModule],
 })
 export class AuthModule {}

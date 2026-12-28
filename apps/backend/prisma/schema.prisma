@@ -27,6 +27,9 @@ model User {
   isActive      Boolean        @default(true)
   otpCodes      OtpCode[]
   refreshTokens RefreshToken[] @relation("UserRefreshTokens")
+  pets          Pet[]          @relation("UserPets")
+  applications  Application[]  @relation("UserApplications")
+  notifications Notification[] @relation("UserNotifications")
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -73,4 +76,123 @@ model RefreshToken {
 
   @@index([userId])
   @@index([adminId])
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum PetStatus {
+  PENDING  // application submitted, awaiting review
+  ACTIVE   // licence valid
+  EXPIRES  // licence expiring within 30 days
+  EXPIRED  // licence past expiry date
+}
+
+enum PetSpecies {
+  DOG
+  CAT
+  BIRD
+  RABBIT
+  OTHER
+}
+
+enum ApplicationStatus {
+  PENDING
+  INFO_REQUIRED
+  APPROVED
+  REJECTED
+}
+
+enum ApplicationType {
+  NEW
+  RENEWAL
+}
+
+enum NotificationType {
+  ACTION
+  REMINDER
+  SUCCESS
+  INFO
+}
+
+// ─── Domain Models ────────────────────────────────────────────────────────────
+
+model Pet {
+  id               String        @id @default(cuid())
+  userId           String
+  user             User          @relation("UserPets", fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  species          PetSpecies
+  breed            String
+  dob              DateTime
+  microchip        String?
+  status           PetStatus     @default(PENDING)
+  licenceNumber    String?       @unique
+  licenceIssuedAt  DateTime?
+  licenceExpiresAt DateTime?
+  applications     Application[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Application {
+  id           String               @id @default(cuid())
+  userId       String
+  user         User                 @relation("UserApplications", fields: [userId], references: [id], onDelete: Cascade)
+  petId        String
+  pet          Pet                  @relation(fields: [petId], references: [id], onDelete: Cascade)
+  type         ApplicationType      @default(NEW)
+  status       ApplicationStatus    @default(PENDING)
+  officerNotes OfficerNote[]
+  responses    ApplicationResponse[]
+  submittedAt  DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@index([userId])
+  @@index([petId])
+  @@index([status])
+}
+
+model OfficerNote {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  adminId       String?
+  text          String
+  createdAt     DateTime    @default(now())
+
+  @@index([applicationId])
+}
+
+model ApplicationResponse {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  text          String
+  createdAt     DateTime    @default(now())
+
+  @@index([applicationId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String
+  route     String
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId])
+  @@index([userId, read])
+}
+
+// ponytail: no cleanup — add DELETE WHERE processedAt < NOW() - INTERVAL '7 days' cron when table grows
+model ProcessedEvent {
+  eventId     String   @id
+  processedAt DateTime @default(now())
 }
