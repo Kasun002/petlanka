@@ -1,14 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import type { Pet } from '../../types/pet';
 import StatusBadge from '../ui/StatusBadge';
-
-const SPECIES_STYLE: Record<string, { bg: string; stroke: string }> = {
-  Cat:    { bg: '#E3F2ED', stroke: '#0F7A63' },
-  Dog:    { bg: '#FCF0DA', stroke: '#B4740C' },
-  Bird:   { bg: '#EAF2FB', stroke: '#2461C7' },
-  Rabbit: { bg: '#EFEAFB', stroke: '#5B3FA8' },
-  Other:  { bg: '#F3F4F6', stroke: '#6B7280' },
-};
+import { speciesStyle } from './speciesStyle';
 
 interface Props {
   pet: Pet;
@@ -16,7 +9,7 @@ interface Props {
 
 export default function PetListItem({ pet }: Readonly<Props>) {
   const navigate = useNavigate();
-  const style = SPECIES_STYLE[pet.species] ?? SPECIES_STYLE.Other;
+  const style = speciesStyle(pet.species);
 
   return (
     <button

@@ -22,7 +22,7 @@ const INPUT_CLS = 'w-full border-2 border-gray-200 rounded-xl px-3 py-3 text-sm 
 
 export default function PetInfoStep({ defaultValues, onNext }: Readonly<Props>) {
   const { t } = useTranslation('apply');
-  const { register, handleSubmit, control, formState: { errors } } = useForm<PetInfoData>({ defaultValues });
+  const { register, handleSubmit, formState: { errors } } = useForm<PetInfoData>({ defaultValues });
 
   // SelectInput uses native select — integrate with react-hook-form via register
   return (

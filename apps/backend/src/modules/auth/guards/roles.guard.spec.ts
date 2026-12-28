@@ -4,10 +4,10 @@ import { Reflector } from '@nestjs/core';
 import { RolesGuard } from './roles.guard';
 import { RoleName } from '@petlanka/types';
 
-const makeCtx = (user: object) =>
+const makeCtx = (user: object): ExecutionContext =>
   ({
     getHandler: jest.fn(),
-    switchToHttp: () => ({ getRequest: () => ({ user }) }),
+    switchToHttp: (): object => ({ getRequest: () => ({ user }) }),
   }) as unknown as ExecutionContext;
 
 describe('RolesGuard', () => {
