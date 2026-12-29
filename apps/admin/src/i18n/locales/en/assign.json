@@ -1,38 +1,38 @@
 {
-  "title": "Assign Requests",
-  "filters": {
-    "allStatuses": "All Statuses",
-    "allPriorities": "All Priorities",
-    "searchPlaceholder": "Search applicant, ID…"
+  "subtitle": "Route incoming applications to a reviewer",
+  "unassignedTitle": "Unassigned applications",
+  "assignedTitle": "Assigned to {{name}}",
+  "waiting": "{{count}} waiting to be routed to a reviewer",
+  "assignedCount": "{{count}} applications",
+  "assignSelected": "Assign selected",
+  "assignTo": "Assign to…",
+  "assignLabel": "Assign {{number}}",
+  "reassignLabel": "Reassign {{number}}, now with {{name}}",
+  "select": "Select {{number}}",
+  "submitted": "Submitted {{date}}",
+  "showUnassigned": "Show unassigned",
+  "empty": "Nothing is waiting to be assigned.",
+  "emptyAssigned": "No applications with this status.",
+  "active": "{{count}} active",
+  "workload": {
+    "title": "Reviewer workload",
+    "hint": "Active caseload. Select a person to reassign their applications.",
+    "loadError": "Could not load reviewers."
   },
-  "table": {
-    "id": "Req ID",
-    "applicant": "Applicant",
-    "type": "Type",
-    "district": "District",
-    "submitted": "Submitted",
-    "priority": "Priority",
-    "assignedTo": "Assigned To",
-    "status": "Status"
+  "tip": {
+    "title": "Tip",
+    "body": "Applications are usually assigned by district. Reviewers automatically see anything routed to them in their Applications queue."
   },
-  "priority": {
-    "HIGH": "High",
-    "NORMAL": "Normal"
-  },
-  "status": {
-    "PENDING": "Pending",
-    "ASSIGNED": "Assigned",
-    "COMPLETE": "Complete"
-  },
-  "unassigned": "Unassigned",
-  "assign": "Assign",
-  "reassign": "Reassign",
   "modal": {
-    "title": "Assign to Officer",
-    "selectOfficer": "Select Officer",
-    "selectPlaceholder": "Choose an officer…",
-    "activeCount": "active",
-    "confirm": "Confirm Assignment",
+    "title": "Assign to reviewer",
+    "selectReviewer": "Reviewer",
+    "selectPlaceholder": "Choose a reviewer…",
+    "confirm": "Confirm assignment",
     "cancel": "Cancel"
+  },
+  "errors": {
+    "conflict": "These applications changed since you loaded them. The list has been reloaded.",
+    "invalid": "That reviewer can no longer be assigned. The list has been reloaded.",
+    "generic": "Could not assign. Please try again."
   }
 }

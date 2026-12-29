@@ -1,9 +1,11 @@
 {
-  "title": "Users & Roles",
-  "addUser": "Add User",
+  "title": "Staff accounts",
+  "subtitle": "Manage staff accounts and what they can do",
+  "addUser": "Add user",
   "filters": {
-    "allRoles": "All Roles",
-    "allStatuses": "All Statuses",
+    "allRoles": "All roles",
+    "allStatuses": "All statuses",
+    "allDistricts": "All districts",
     "searchPlaceholder": "Search name, email…"
   },
   "table": {
@@ -11,32 +13,60 @@
     "email": "Email",
     "role": "Role",
     "district": "District",
-    "lastLogin": "Last Login",
     "status": "Status",
-    "actions": ""
+    "lastActive": "Last active"
   },
   "roles": {
-    "SUPER_ADMIN": "Super Admin",
-    "ADMIN": "Admin",
-    "OFFICER": "Officer"
+    "SUPER_ADMIN": "Super admin",
+    "ADMIN": "Manager",
+    "MODERATOR": "Reviewer"
+  },
+  "roleHelp": {
+    "SUPER_ADMIN": "Manages staff accounts, roles and application-wide settings such as fees and districts served.",
+    "ADMIN": "Assigns incoming applications to reviewers and keeps an eye on team workload.",
+    "MODERATOR": "Reviews, approves or rejects applications, and can request more information from applicants."
   },
   "actions": {
     "edit": "Edit",
     "deactivate": "Deactivate",
-    "activate": "Activate"
+    "reactivate": "Reactivate"
+  },
+  "lastActive": {
+    "never": "Never signed in",
+    "now": "Just now",
+    "minutes": "{{count}} min ago",
+    "hours": "{{count}} h ago"
   },
   "form": {
-    "addTitle": "Add User",
-    "editTitle": "Edit User",
-    "name": "Full Name",
-    "namePlaceholder": "Enter full name",
+    "addTitle": "Add user",
+    "editTitle": "Edit user",
+    "firstName": "First name",
+    "lastName": "Last name",
     "email": "Email",
-    "emailPlaceholder": "Enter email address",
     "role": "Role",
-    "rolePlaceholder": "Select role",
+    "rolePlaceholder": "Select a role",
+    "ownRole": "You cannot change your own role.",
     "district": "District",
-    "districtPlaceholder": "Select district",
-    "save": "Save User",
+    "noDistrict": "No district",
+    "save": "Save user",
     "cancel": "Cancel"
+  },
+  "password": {
+    "title": "Initial password",
+    "body": "Give this password to {{email}}. It is shown only once and cannot be retrieved again.",
+    "done": "I have saved it"
+  },
+  "deactivate": {
+    "title": "Deactivate account?",
+    "body": "{{name}} will be signed out at once, and their open applications will return to unassigned."
+  },
+  "empty": "No accounts found.",
+  "loadError": "Could not load accounts. Please try again.",
+  "errors": {
+    "emailUsed": "This email is already used.",
+    "forbidden": "You are not allowed to do this.",
+    "gone": "This account no longer exists.",
+    "invalid": "The server did not accept this. Check the details and try again.",
+    "generic": "Something went wrong. Please try again."
   }
 }

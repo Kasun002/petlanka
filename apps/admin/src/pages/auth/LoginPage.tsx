@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { useForm, Controller } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -35,8 +36,10 @@ export default function LoginPage() {
       );
       localStorage.setItem('adminDisplayName', `${res.admin.firstName} ${res.admin.lastName}`);
       navigate('/', { replace: true });
-    } catch {
-      setError('root', { message: t('login.failed') });
+    } catch (error) {
+      const status = isAxiosError(error) ? error.response?.status : undefined;
+      const key = status === 429 ? 'tooMany' : status === 401 ? 'failed' : 'error';
+      setError('root', { message: t(`login.${key}`) });
     }
   });
 
@@ -80,7 +83,7 @@ export default function LoginPage() {
               />
             </FormField>
 
-            {errors.root && <p className="text-sm text-red-500">{errors.root.message}</p>}
+            {errors.root && <p role="alert" className="text-sm text-red-500">{errors.root.message}</p>}
 
             <button
               type="submit"

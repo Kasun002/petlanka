@@ -61,5 +61,6 @@ export const adminApplicationRow = {
     province: 'Western',
   },
   decidedBy: null,
+  assignee: null,
   reviewNotes: 'internal only',
 };

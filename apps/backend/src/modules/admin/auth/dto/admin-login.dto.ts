@@ -1,7 +1,8 @@
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class AdminLoginDto {
   @IsEmail()
+  @MaxLength(254)
   declare email: string;
 
   @IsString()

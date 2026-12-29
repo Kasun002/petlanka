@@ -1,6 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import NavItemRow from './NavItemRow';
 import { NAV_GROUPS } from './navGroups';
+import { useAuth } from '../../context/AuthContext';
+import { useUnassignedCount } from '../../hooks/useUnassignedCount';
+import { hasRole } from '../../utils/roles';
+import { ASSIGN_ROLES } from '@petlanka/types';
 
 interface Props {
   onNavigate: () => void;
@@ -9,6 +13,14 @@ interface Props {
 
 export default function SidebarContent({ onNavigate, onLogout }: Readonly<Props>) {
   const { t } = useTranslation('shell');
+  const role = useAuth().user?.role;
+  const unassigned = useUnassignedCount(hasRole(role, ASSIGN_ROLES));
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items
+      .filter((item) => !item.roles || hasRole(role, item.roles))
+      .map((item) => (item.to === '/assign' && unassigned ? { ...item, badge: unassigned } : item)),
+  })).filter((group) => group.items.length > 0);
 
   return (
     <>
@@ -22,7 +34,7 @@ export default function SidebarContent({ onNavigate, onLogout }: Readonly<Props>
         <span className="font-display font-bold text-[15.5px]">PetLanka</span>
       </div>
 
-      {NAV_GROUPS.map((group, gi) => (
+      {groups.map((group, gi) => (
         <div key={gi} className={gi > 0 ? 'mt-2' : ''}>
           {group.headingKey && (
             <p className="text-[10.5px] font-bold text-muted tracking-wide uppercase px-[14px] mt-4 mb-1.5">

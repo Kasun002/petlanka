@@ -58,8 +58,14 @@ model Admin {
   lastName      String
   role          RoleName       @default(ADMIN)
   isActive      Boolean        @default(true)
+  district      String?
+  // last sign-in or token refresh
+  lastActiveAt  DateTime?
+  // tokens carry it; bumping it ends every session of the account
+  tokenVersion  Int            @default(0)
   refreshTokens RefreshToken[] @relation("AdminRefreshTokens")
-  decisions     Application[]
+  decisions     Application[]  @relation("Decisions")
+  assignments   Application[]  @relation("Assignments")
   infoRequests  InfoRequest[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
@@ -175,7 +181,9 @@ model Application {
   respondBy       DateTime?
   decidedAt       DateTime?
   decidedById     String?
-  decidedBy       Admin?        @relation(fields: [decidedById], references: [id])
+  decidedBy       Admin?        @relation("Decisions", fields: [decidedById], references: [id])
+  assigneeId      String?
+  assignee        Admin?        @relation("Assignments", fields: [assigneeId], references: [id])
   rejectionReason String?
   reviewNotes     String?
   infoRequests    InfoRequest[]
@@ -186,6 +194,7 @@ model Application {
   @@index([petId])
   @@index([status])
   @@index([decidedById])
+  @@index([assigneeId])
 }
 
 model ApplicationDocument {

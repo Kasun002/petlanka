@@ -13,7 +13,7 @@ import { prismaMock } from '../../../test/prisma-mock';
 describe('AdminApplicationsController read', () => {
   let app: INestApplication;
   let uploadDir: string;
-  const user: TokenUser = { id: 'admin-1', type: 'admin', role: RoleName.MODERATOR };
+  const user: TokenUser = { id: 'admin-1', type: 'admin', role: RoleName.SUPER_ADMIN };
 
   beforeAll(async () => {
     ({ app, uploadDir } = await createAdminApplicationsApp(user));
@@ -22,7 +22,7 @@ describe('AdminApplicationsController read', () => {
   afterAll(() => app.close());
   beforeEach(() => {
     jest.clearAllMocks();
-    Object.assign(user, { type: 'admin', role: RoleName.MODERATOR });
+    Object.assign(user, { type: 'admin', role: RoleName.SUPER_ADMIN });
     prismaMock.$transaction.mockImplementation((all) => Promise.all(all as Promise<unknown>[]));
     prismaMock.application.updateMany.mockResolvedValue({ count: 0 });
     prismaMock.application.findMany.mockResolvedValue([adminApplicationRow]);

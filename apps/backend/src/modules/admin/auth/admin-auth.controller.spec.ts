@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, UnauthorizedException, ValidationPipe, VersioningType } from '@nestjs/common';
+import { ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
 import { AdminAuthController } from './admin-auth.controller';
 import { AuthService } from '../../auth/auth.service';
@@ -33,6 +34,7 @@ describe('AdminAuthController', () => {
 
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 1000 }])],
       controllers: [AdminAuthController],
       providers: [{ provide: AuthService, useValue: authMock }],
     })

@@ -7,42 +7,43 @@ import { RoleName } from '@petlanka/types';
 const makeCtx = (user: object): ExecutionContext =>
   ({
     getHandler: jest.fn(),
+    getClass: jest.fn(),
     switchToHttp: (): object => ({ getRequest: () => ({ user }) }),
   }) as unknown as ExecutionContext;
 
 describe('RolesGuard', () => {
   let guard: RolesGuard;
-  let reflector: { get: jest.Mock };
+  let reflector: { getAllAndOverride: jest.Mock };
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
-      providers: [RolesGuard, { provide: Reflector, useValue: { get: jest.fn() } }],
+      providers: [RolesGuard, { provide: Reflector, useValue: { getAllAndOverride: jest.fn() } }],
     }).compile();
     guard = module.get(RolesGuard);
     reflector = module.get(Reflector);
   });
 
   it('allows access when no @Roles decorator is set', () => {
-    reflector.get.mockReturnValue(undefined);
+    reflector.getAllAndOverride.mockReturnValue(undefined);
     expect(guard.canActivate(makeCtx({}))).toBe(true);
   });
 
   it('allows an admin with a matching role', () => {
-    reflector.get.mockReturnValue([RoleName.SUPER_ADMIN, RoleName.ADMIN]);
+    reflector.getAllAndOverride.mockReturnValue([RoleName.SUPER_ADMIN, RoleName.ADMIN]);
     expect(
       guard.canActivate(makeCtx({ type: 'admin', role: RoleName.SUPER_ADMIN })),
     ).toBe(true);
   });
 
   it('blocks an admin whose role is not in the required list', () => {
-    reflector.get.mockReturnValue([RoleName.SUPER_ADMIN, RoleName.ADMIN]);
+    reflector.getAllAndOverride.mockReturnValue([RoleName.SUPER_ADMIN, RoleName.ADMIN]);
     expect(
       guard.canActivate(makeCtx({ type: 'admin', role: RoleName.MODERATOR })),
     ).toBe(false);
   });
 
   it('blocks a client token regardless of roles list', () => {
-    reflector.get.mockReturnValue([RoleName.ADMIN]);
+    reflector.getAllAndOverride.mockReturnValue([RoleName.ADMIN]);
     expect(guard.canActivate(makeCtx({ type: 'client' }))).toBe(false);
   });
 });

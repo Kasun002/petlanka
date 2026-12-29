@@ -127,6 +127,15 @@ describe('application pages', () => {
     expect(await screen.findByText(/Rejected by Admin/)).toBeInTheDocument();
   });
 
+  it('says a note could not be saved because the application was reassigned', async () => {
+    const gone = new AxiosError('x', '404', undefined, null, { status: 404 } as AxiosResponse);
+    vi.spyOn(api, 'saveReviewNotes').mockRejectedValue(gone);
+    const user = userEvent.setup();
+    renderAt('/applications/app-2');
+    await user.click(await screen.findByRole('button', { name: 'Save notes' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('may have been reassigned');
+  });
+
   it('keys a repeated question in the history without React warnings', async () => {
     const error = vi.spyOn(console, 'error');
     vi.mocked(api.getApplication).mockResolvedValue({ ...milo, infoRequests: [{

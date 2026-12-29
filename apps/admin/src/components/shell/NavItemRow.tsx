@@ -18,7 +18,7 @@ export default function NavItemRow({ item, onClick }: { item: NavItem; onClick?:
       {item.icon}
       <span className="flex-1">{t(item.labelKey)}</span>
       {item.badge !== undefined && (
-        <span className="bg-orange text-white text-[10.5px] font-bold px-1.5 py-px rounded-[6px]">
+        <span className={`${item.badgeClass ?? 'bg-orange'} text-white text-[10.5px] font-bold px-1.5 py-px rounded-[6px]`}>
           {item.badge}
         </span>
       )}

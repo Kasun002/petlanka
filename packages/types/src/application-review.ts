@@ -22,6 +22,8 @@ export interface AdminApplicationQuery extends PageQuery {
   district?: string;
   /** Application number, applicant name, NIC, pet name or microchip. */
   search?: string;
+  /** `unassigned` or an admin id. `unassigned` without `status` means PENDING and INFO_REQUIRED. */
+  assignee?: string;
 }
 
 export interface AdminApplicationListItem {
@@ -33,10 +35,16 @@ export interface AdminApplicationListItem {
   district: string;
   licenceType: LicenceType;
   submittedAt: string;
+  assignee: Assignee | null;
+}
+
+export interface Assignee {
+  id: string;
+  name: string;
 }
 
 export interface AdminApplicationList extends PaginatedResponse<AdminApplicationListItem> {
-  /** Per status, with `search` and `district` applied and `status` ignored. */
+  /** Per status, with every filter but `status` applied. */
   counts: Record<ApplicationStatus, number>;
 }
 
@@ -56,6 +64,7 @@ export interface AdminApplication extends Omit<LicenceApplication, 'pet'> {
   };
   /** Null while open, and when closed by the deadline. */
   decidedBy: { id: string; name: string } | null;
+  assignee: Assignee | null;
   /** Internal; never sent to clients. */
   reviewNotes: string | null;
 }

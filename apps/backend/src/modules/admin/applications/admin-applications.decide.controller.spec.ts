@@ -17,7 +17,7 @@ const INFO = {
 
 describe('AdminApplicationsController decisions', () => {
   let app: INestApplication;
-  const user: TokenUser = { id: 'admin-1', type: 'admin', role: RoleName.MODERATOR };
+  const user: TokenUser = { id: 'admin-1', type: 'admin', role: RoleName.SUPER_ADMIN };
 
   beforeAll(async () => {
     ({ app } = await createAdminApplicationsApp(user));
@@ -25,7 +25,7 @@ describe('AdminApplicationsController decisions', () => {
   afterAll(() => app.close());
   beforeEach(() => {
     jest.resetAllMocks();
-    Object.assign(user, { type: 'admin', role: RoleName.MODERATOR });
+    Object.assign(user, { type: 'admin', role: RoleName.SUPER_ADMIN });
     prismaMock.$transaction.mockImplementation((arg) =>
       (arg as (p: typeof prismaMock) => Promise<unknown>)(prismaMock),
     );

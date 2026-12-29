@@ -1,4 +1,5 @@
 {
+  "close": "Close",
   "status": {
     "ACTIVE": "Active",
     "EXPIRES": "Expiring soon",
