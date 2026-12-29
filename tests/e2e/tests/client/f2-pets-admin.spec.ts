@@ -3,6 +3,7 @@ import {
   MOBILE,
   WEB,
   adminLogin,
+  adminPets,
   adminUrl,
   clientLogin,
   open,
@@ -63,29 +64,36 @@ test('admin screens: en/si/ta at 1440, plus 390', async ({ browser }) => {
     }
 });
 
-test('admin search, filters, pagination in the UI', async ({ browser }) => {
+test('admin search, filters, pagination in the UI', async ({ browser, request }) => {
+  // expected sizes come from the API, so any amount of data in the database is fine
+  const count = async (query = '') => (await adminPets(request, admin, query)).length;
+  const total = await count();
   const { context, page } = await open(browser, adminUrl, storage(admin, staff(), 'en'));
   await visit(page, '/pets');
   const rows = page.locator('tbody tr');
   const select = (label: string) => page.getByRole('combobox', { name: label });
   const search = page.getByRole('textbox', { name: /Search by pet, owner or licence/ });
-  await expect(rows).toHaveCount(10);
-  await expect(page.getByText('1–10 of 12')).toBeVisible();
+  const shows = async (n: number) => {
+    await expect(rows).toHaveCount(Math.min(10, n));
+    if (n === 0) await expect(page.getByText('No pets found.')).toBeVisible();
+  };
+  await shows(total);
+  await expect(page.getByText(`1–10 of ${total}`)).toBeVisible();
   await page.getByRole('button', { name: '2', exact: true }).click();
-  await expect(rows).toHaveCount(2);
-  await expect(page.getByText('11–12 of 12')).toBeVisible();
+  await expect(rows).toHaveCount(Math.min(10, total - 10));
+  await expect(page.getByText(`11–${Math.min(20, total)} of ${total}`)).toBeVisible();
   await shot(page, 'a-page2');
   await search.pressSequentially('Silva', { delay: 30 });
-  await expect(rows).toHaveCount(4);
+  await shows(await count('&search=Silva'));
   await select('Species').selectOption('Dog');
-  await expect(rows).toHaveCount(2);
+  await shows(await count('&search=Silva&species=Dog'));
   await select('Status').selectOption('ACTIVE');
   await select('District').selectOption('Kandy');
-  await expect(rows).toHaveCount(2);
+  await shows(await count('&search=Silva&species=Dog&status=ACTIVE&district=Kandy'));
   await shot(page, 'a-filtered');
   await search.fill('   ');
   await select('District').selectOption('Galle');
-  await expect(page.getByText('No pets found.')).toBeVisible();
+  await shows(await count('&species=Dog&status=ACTIVE&district=Galle'));
   await search.fill('');
   await search.pressSequentially('a'.repeat(105));
   await expect(search).toHaveValue('a'.repeat(100));
@@ -95,7 +103,7 @@ test('admin search, filters, pagination in the UI', async ({ browser }) => {
   await select('District').selectOption('');
   await select('Status').selectOption('');
   await select('Species').selectOption('');
-  await expect(page.getByText('No pets found.')).toBeVisible();
+  await shows(await count('&search=%25'));
   await context.close();
 });
 

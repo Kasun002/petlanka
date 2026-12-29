@@ -12,6 +12,7 @@ import {
   storage,
   type Tokens,
 } from './f2-pets.helpers';
+import { newClient } from './f3-apply.helpers';
 
 test.skip(!process.env['QA_F2'], 'needs the docker compose stack; set QA_F2=1');
 test.describe.configure({ mode: 'serial', timeout: 180_000 });
@@ -21,7 +22,8 @@ let nimal: Tokens;
 let admin: Awaited<ReturnType<typeof adminLogin>>;
 test.beforeAll(async ({ request }) => {
   kasun = await clientLogin(request, 'kasun');
-  nimal = await clientLogin(request, 'nimal');
+  // made for this run, so the empty state is really empty
+  nimal = await newClient(request);
   admin = await adminLogin(request);
 });
 const client = { id: '', type: 'client' };
@@ -79,11 +81,14 @@ test('client tabs', async ({ browser }) => {
   await visit(page, '/pets');
   const names = async () =>
     (await page.locator('a[href^="/pets/"] p.font-bold').allInnerTexts()).join();
-  expect(await names()).toBe('Simba,Rocky,Milo,Luna');
+  // seeded pets come first; the account may have gained others since
+  await expect.poll(names).toMatch(/^Simba,Rocky,Milo,Luna/);
   await page.getByRole('button', { name: 'Active', exact: true }).click();
-  expect(await names()).toBe('Simba');
+  expect(await names()).toContain('Simba');
+  expect(await names()).not.toContain('Rocky');
   await page.getByRole('button', { name: 'Expiring soon' }).click();
-  expect(await names()).toBe('Rocky');
+  expect(await names()).toContain('Rocky');
+  expect(await names()).not.toContain('Simba');
   await context.close();
 });
 
