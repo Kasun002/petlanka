@@ -49,7 +49,9 @@ test('walkthrough (video)', async ({ browser, request }) => {
   await pause();
   await page.getByRole('combobox', { name: 'Species' }).selectOption('Dog');
   await pause();
-  await page.getByRole('link', { name: 'Tiger' }).click();
+  // later runs add more "Silva" dogs, so narrow to the seeded one instead of relying on page 1
+  await search.fill('Tiger');
+  await page.getByRole('link', { name: 'Tiger', exact: true }).click();
   await pause();
   await page.evaluate(() => localStorage.setItem('accessToken', 'expired'));
   await go(`${adminUrl}/pets`);
