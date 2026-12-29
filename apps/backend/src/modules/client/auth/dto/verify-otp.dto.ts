@@ -1,11 +1,11 @@
-import { IsEmail, IsMobilePhone, IsOptional, IsString, Length } from 'class-validator';
+import { IsEmail, IsMobilePhone, IsString, Length, ValidateIf } from 'class-validator';
 
 export class VerifyOtpDto {
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsEmail()
   declare email?: string;
 
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsMobilePhone()
   declare phone?: string;
 

@@ -28,11 +28,15 @@ describe('ClientAuthController OTP', () => {
       expect(res.body).toMatchObject({ message: 'OTP sent', expiresInSeconds: 300 });
     });
 
-    it('returns 401 when neither email nor phone provided', async () => {
-      await request(app.getHttpServer())
-        .post('/v1/client/auth/otp/request')
-        .send({})
-        .expect(401);
+    it.each([
+      {},
+      { phone: '' },
+      { email: null },
+      { phone: null, email: 'a@petlanka.lk' },
+      { phone: '+94771234567', email: 'a@petlanka.lk' },
+    ])('returns 400 for %p without touching users', async (body) => {
+      await request(app.getHttpServer()).post('/v1/client/auth/otp/request').send(body).expect(400);
+      expect(prismaMock.user.upsert).not.toHaveBeenCalled();
     });
   });
 
@@ -41,7 +45,7 @@ describe('ClientAuthController OTP', () => {
   describe('POST /v1/client/auth/otp/verify', () => {
     it('returns 201 with tokens and isNewUser=true for new user', async () => {
       authMock.verifyOtp.mockResolvedValue(true);
-      prismaMock.user.findFirst.mockResolvedValue({ id: 'user-1', fullName: null });
+      prismaMock.user.findUnique.mockResolvedValue({ id: 'user-1', fullName: null });
       authMock.issueTokens.mockResolvedValue({
         accessToken: 'acc',
         refreshToken: 'ref',
@@ -58,7 +62,7 @@ describe('ClientAuthController OTP', () => {
 
     it('returns 201 with isNewUser=false for returning user', async () => {
       authMock.verifyOtp.mockResolvedValue(true);
-      prismaMock.user.findFirst.mockResolvedValue({ id: 'user-1', fullName: 'Kasun Perera' });
+      prismaMock.user.findUnique.mockResolvedValue({ id: 'user-1', fullName: 'Kasun Perera' });
       authMock.issueTokens.mockResolvedValue({
         accessToken: 'acc',
         refreshToken: 'ref',
@@ -80,6 +84,20 @@ describe('ClientAuthController OTP', () => {
         .post('/v1/client/auth/otp/verify')
         .send({ phone: '+94771234567', code: '000000' })
         .expect(401);
+    });
+
+    it.each([
+      {},
+      { phone: '' },
+      { email: null },
+      { phone: '+94771234567', email: 'a@petlanka.lk' },
+    ])('returns 400 and issues no tokens for %p', async (identifier) => {
+      authMock.verifyOtp.mockResolvedValue(true);
+      await request(app.getHttpServer())
+        .post('/v1/client/auth/otp/verify')
+        .send({ ...identifier, code: '123456' })
+        .expect(400);
+      expect(authMock.issueTokens).not.toHaveBeenCalled();
     });
 
     it('returns 400 when code is not 6 digits', async () => {

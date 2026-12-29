@@ -8,6 +8,8 @@ export interface JwtPayload {
   sub: string;
   type: 'client' | 'admin';
   role?: RoleName;
+  /** Stops a refresh token being used as a Bearer access token, and the reverse. */
+  use: 'access' | 'refresh';
   iat?: number;
   exp?: number;
 }

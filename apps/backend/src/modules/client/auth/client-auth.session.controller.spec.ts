@@ -37,6 +37,33 @@ describe('ClientAuthController session', () => {
       expect(res.body).toMatchObject({ fullName: 'Kasun Perera' });
     });
 
+    it.each(['phone', 'email'])('returns 400 when %s is sent', async (field) => {
+      await request(app.getHttpServer())
+        .post('/v1/client/auth/register')
+        .send({ ...validBody, [field]: '+94770000000' })
+        .expect(400);
+      expect(prismaMock.user.update).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      { fullName: '   ' },
+      { streetAddress: '   ' },
+      { fullName: 'a'.repeat(101) },
+    ])('returns 400 for %p', async (bad) => {
+      await request(app.getHttpServer())
+        .post('/v1/client/auth/register')
+        .send({ ...validBody, ...bad })
+        .expect(400);
+    });
+
+    it('returns 409 when the NIC is already in use', async () => {
+      prismaMock.user.update.mockRejectedValue({ code: 'P2002' });
+      await request(app.getHttpServer())
+        .post('/v1/client/auth/register')
+        .send(validBody)
+        .expect(409);
+    });
+
     it('returns 403 when guard blocks the request', async () => {
       mockJwtGuard.canActivate.mockReturnValueOnce(false);
 
