@@ -21,6 +21,11 @@ const mock = {
     updateMany: jest.fn(),
     count: jest.fn(),
   },
+  pet: {
+    findMany: jest.fn(),
+    findFirst: jest.fn(),
+    count: jest.fn(),
+  },
   refreshToken: {
     create: jest.fn(),
     findFirst: jest.fn(),
@@ -32,7 +37,9 @@ const mock = {
 
 // $transaction added separately to avoid circular self-reference TS error
 export const prismaMock = Object.assign(mock, {
-  $transaction: jest.fn((cb: (p: typeof mock) => unknown) => cb(mock)),
+  $transaction: jest.fn((arg: ((p: typeof mock) => unknown) | Promise<unknown>[]) =>
+    Array.isArray(arg) ? Promise.all(arg) : arg(mock),
+  ),
 });
 
 export const prismaMockProvider = {

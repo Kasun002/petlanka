@@ -1,5 +1,6 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { AuthenticatedUser } from '@petlanka/types';
+import { AUTH_EXPIRED_EVENT } from '../interceptors/auth.interceptor';
 
 interface AuthCtx {
   user: AuthenticatedUser | null;
@@ -27,6 +28,11 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     ['accessToken', 'refreshToken', 'user'].forEach((k) => localStorage.removeItem(k));
     setUser(null);
   };
+
+  useEffect(() => {
+    window.addEventListener(AUTH_EXPIRED_EVENT, clearAuth);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, clearAuth);
+  }, []);
 
   return <AuthContext.Provider value={{ user, setAuth, clearAuth }}>{children}</AuthContext.Provider>;
 }

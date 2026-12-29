@@ -11,6 +11,33 @@
   "notifications": {
     "title": "Notifications",
     "markAllRead": "Mark all read",
-    "empty": "No notifications"
+    "empty": "No notifications",
+    "action": {
+      "title": "Check your applications",
+      "body": "Respond quickly if an officer asks for more information"
+    },
+    "reminder": {
+      "title": "Renew pet licences on time",
+      "body": "Renewing early avoids a late fee"
+    },
+    "approved": {
+      "title": "Licence updates appear here",
+      "body": "We tell you when an application is approved"
+    },
+    "received": {
+      "title": "Application tracking",
+      "body": "We review every application and get back to you"
+    },
+    "welcome": {
+      "title": "Welcome to PetLanka",
+      "body": "Register your pets and manage their licences here"
+    },
+    "time": {
+      "hours": "2 hours ago",
+      "yesterday": "Yesterday",
+      "days": "2 days ago",
+      "weeks": "3 weeks ago",
+      "month": "1 month ago"
+    }
   }
 }

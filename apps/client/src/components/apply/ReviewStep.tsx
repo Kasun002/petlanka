@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { formatDate } from '@petlanka/i18n';
 import type { PetInfoData } from './PetInfoStep';
 
 interface Props {
@@ -9,13 +10,13 @@ interface Props {
 }
 
 export default function ReviewStep({ data, onBack, onSubmit, isSubmitting }: Readonly<Props>) {
-  const { t } = useTranslation('apply');
+  const { t, i18n } = useTranslation('apply');
 
   const rows: { label: string; value: string }[] = [
     { label: t('review.name'),    value: data.name },
     { label: t('review.species'), value: data.species || '—' },
     { label: t('review.breed'),   value: data.breed },
-    { label: t('review.dob'),     value: data.dob ? new Date(data.dob).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—' },
+    { label: t('review.dob'),     value: data.dob ? formatDate(data.dob, i18n.resolvedLanguage) : '—' },
     { label: t('review.microchip'), value: data.microchip || t('review.none') },
   ];
 

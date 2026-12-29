@@ -27,6 +27,7 @@ model User {
   isActive      Boolean        @default(true)
   otpCodes      OtpCode[]
   refreshTokens RefreshToken[] @relation("UserRefreshTokens")
+  pets          Pet[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -74,4 +75,53 @@ model RefreshToken {
 
   @@index([userId])
   @@index([adminId])
+}
+
+enum PetSpecies {
+  Dog
+  Cat
+  Bird
+  Rabbit
+  Other
+}
+
+enum PetSex {
+  Male
+  Female
+}
+
+enum LicenceType {
+  ONE_YEAR
+  THREE_YEAR
+}
+
+model Pet {
+  id         String     @id @default(cuid())
+  ownerId    String
+  owner      User       @relation(fields: [ownerId], references: [id])
+  name       String
+  species    PetSpecies
+  breed      String
+  colour     String?
+  sex        PetSex
+  sterilised Boolean
+  dob        DateTime   @db.Date
+  microchip  String?    @unique
+  // where the pet is kept
+  city       String
+  district   String
+
+  // ponytail: current licence only, all four set or all null (CHECK in the migration).
+  // Split into a Licence table if past licences must be listed.
+  licenceNumber    String?      @unique
+  licenceType      LicenceType?
+  licenceIssuedAt  DateTime?    @db.Date
+  licenceExpiresAt DateTime?    @db.Date
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+  @@index([district])
+  @@index([licenceExpiresAt])
 }

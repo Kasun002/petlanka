@@ -146,13 +146,25 @@ describe('AuthService tokens', () => {
       );
       prismaMock.refreshToken.updateMany.mockResolvedValue({ count: 1 });
       prismaMock.refreshToken.create.mockResolvedValue({});
+      prismaMock.admin.findUnique.mockResolvedValue({ role: 'ADMIN', isActive: true });
       const tokens = await service.refreshTokens('old-token', 'admin');
       expect(typeof tokens.accessToken).toBe('string');
       const payload = jwtMock.sign.mock.calls[0][0];
+      expect(payload.role).toBe('ADMIN');
       expect(payload.type).toBe('admin');
       expect(payload.sub).toBe('admin-1');
     });
   });
+
+  it.each([null, { role: 'ADMIN', isActive: false }])(
+    'refuses to refresh for a missing or deactivated admin (%p)',
+    async (admin) => {
+      prismaMock.refreshToken.findUnique.mockResolvedValue({ id: 'rt-1', adminId: 'admin-1' });
+      prismaMock.admin.findUnique.mockResolvedValue(admin);
+      await expect(service.refreshTokens('old-token', 'admin')).rejects.toThrow(UnauthorizedException);
+      expect(prismaMock.refreshToken.create).not.toHaveBeenCalled();
+    },
+  );
 
   // ─── revokeRefreshToken ────────────────────────────────────────────────────
 

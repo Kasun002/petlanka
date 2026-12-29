@@ -3,16 +3,14 @@
   "noPets": "No pets registered yet",
   "noPetsSubtitle": "Register your first pet to get started",
   "registerFirst": "Register a Pet",
-  "viewDetail": "View details",
-  "licenceInfo": "Licence Info",
-  "licenceNumber": "Licence No.",
+  "licenceNumber": "Licence number",
   "issued": "Issued",
   "expires": "Expires",
   "renew": "Renew Licence",
-  "applyNew": "New Registration",
+  "applyNew": "Add pet",
   "applicationHistory": "Application History",
   "dob": "Date of Birth",
-  "microchip": "Microchip ID",
+  "microchip": "Microchip no.",
   "noMicrochip": "Not recorded",
   "species": {
     "Dog": "Dog",
@@ -20,5 +18,41 @@
     "Bird": "Bird",
     "Rabbit": "Rabbit",
     "Other": "Other"
+  },
+  "loading": "Loading…",
+  "loadError": "Could not load your pets. Please try again.",
+  "notFound": "Pet not found.",
+  "backToPets": "Back to My Pets",
+  "detailTitle": "Licence details",
+  "allRegistered": "That's all your registered pets.",
+  "noMatch": "No pets match this filter.",
+  "filterLabel": "Filter pets",
+  "tabs": {
+    "all": "All ({{count}})",
+    "ACTIVE": "Active",
+    "EXPIRES": "Expiring soon"
+  },
+  "sterilised": "Sterilised",
+  "notSterilised": "Non-sterilised",
+  "sterilisation": "Sterilisation status",
+  "licenceType": "Licence type",
+  "types": {
+    "ONE_YEAR": "1-year",
+    "THREE_YEAR": "3-year"
+  },
+  "keptAt": "Kept at",
+  "owner": "Owner",
+  "sex": {
+    "Male": "Male",
+    "Female": "Female"
+  },
+  "licenceLine": "Licence {{number}} · Expires {{date}}",
+  "noLicence": "No licence yet",
+  "expiresOn": "Expires {{date}}",
+  "pill": {
+    "ACTIVE": "Licence active",
+    "EXPIRES": "Licence expiring soon",
+    "EXPIRED": "Licence expired",
+    "PENDING": "Licence pending"
   }
 }

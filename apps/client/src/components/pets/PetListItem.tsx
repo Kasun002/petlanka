@@ -1,44 +1,33 @@
-import { useNavigate } from 'react-router-dom';
-import type { Pet } from '../../types/pet';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import type { Pet } from '@petlanka/types';
+import { formatDate } from '@petlanka/i18n';
 import StatusBadge from '../ui/StatusBadge';
-import { speciesStyle } from './speciesStyle';
+import PetAvatar from './PetAvatar';
 
-interface Props {
-  pet: Pet;
-}
-
-export default function PetListItem({ pet }: Readonly<Props>) {
-  const navigate = useNavigate();
-  const style = speciesStyle(pet.species);
+export default function PetListItem({ pet }: Readonly<{ pet: Pet }>) {
+  const { t, i18n } = useTranslation('pets');
 
   return (
-    <button
-      onClick={() => navigate(`/pets/${pet.id}`)}
-      className="w-full flex items-center gap-3.5 bg-white rounded-2xl border border-black/5 shadow-sm px-4 py-3.5 text-left hover:shadow-md transition-shadow"
+    <Link
+      to={`/pets/${pet.id}`}
+      className="flex gap-3.5 bg-white rounded-2xl border border-black/5 shadow-sm p-3.5 md:flex-col md:p-5 hover:shadow-md transition-shadow"
     >
-      <div
-        className="w-11 h-11 rounded-[14px] flex items-center justify-center flex-shrink-0"
-        style={{ background: style.bg }}
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={style.stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="block">
-          <circle cx="7" cy="8.5" r="1.5" />
-          <circle cx="12" cy="6" r="1.5" />
-          <circle cx="17" cy="8.5" r="1.5" />
-          <path d="M8.5 13.2c-2 .6-3.2 2.2-3 4 .2 1.8 1.8 2.8 3.5 2.2.9-.3 1.7-.3 2.6 0l.4.1c.9.3 1.7.3 2.6 0 1.7-.6 3.3-1.6 3.5-3.4.2-1.8-1-3.4-3-4-2.1-.6-4.5-.6-6.6 0Z" />
-        </svg>
-      </div>
-
+      <PetAvatar species={pet.species} className="w-14 h-14 rounded-[14px]" />
       <div className="flex-1 min-w-0">
-        <p className="font-bold text-[14.5px] leading-tight">{pet.name}</p>
-        <p className="text-[12px] text-muted mt-0.5 truncate">{pet.species} · {pet.breed}</p>
+        <div className="flex items-start gap-2">
+          <p className="flex-1 font-bold text-[15px] leading-tight">{pet.name}</p>
+          <StatusBadge status={pet.status} />
+        </div>
+        <p className="text-[12.5px] text-muted mt-1 mb-1.5">
+          {t(`species.${pet.species}`)} · {pet.breed} · {t(pet.sterilised ? 'sterilised' : 'notSterilised')}
+        </p>
+        <p className="text-[12px] text-[#6E6A5F] md:pt-3 md:border-t md:border-black/[0.06]">
+          {pet.licenceNumber && pet.licenceExpiresAt
+            ? t('licenceLine', { number: pet.licenceNumber, date: formatDate(pet.licenceExpiresAt, i18n.resolvedLanguage) })
+            : t('noLicence')}
+        </p>
       </div>
-
-      <div className="flex items-center gap-2.5 flex-shrink-0">
-        <StatusBadge status={pet.status} />
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C4C0B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="block">
-          <path d="M9 5l7 7-7 7" />
-        </svg>
-      </div>
-    </button>
+    </Link>
   );
 }

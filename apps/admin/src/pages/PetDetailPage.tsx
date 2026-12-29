@@ -1,24 +1,20 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import type { Pet } from '../types/pet';
-import rawData from '../data/pets.json';
+import { useAdminPet } from '../hooks/usePets';
+import LoadMessage from '../components/ui/LoadMessage';
 import PetDetailCard from '../components/pets/PetDetailCard';
-
-const data = rawData.list as Pet[];
 
 export default function PetDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation('pets');
 
-  const pet = data.find((p) => p.id === id);
+  const result = useAdminPet(id);
 
+  if (result.status !== 'ready') return <LoadMessage status={result.status} />;
+  const pet = result.data;
   if (!pet) {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 text-muted text-[13px]">
-        Pet not found.
-      </div>
-    );
+    return <p className="py-24 text-center text-muted text-[13px]">{t('notFound')}</p>;
   }
 
   return (

@@ -1,59 +1,57 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import type { Pet } from '../../types/pet';
+import type { AdminPet } from '@petlanka/types';
+import { formatDate } from '@petlanka/i18n';
 import Card from '../ui/Card';
 import StatusBadge from '../ui/StatusBadge';
+import InfoCard from './InfoCard';
 
-interface Props { pet: Pet }
-
-function InfoRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-start gap-3 py-2.5 border-b border-black/[0.05] last:border-0">
-      <span className="text-[12px] text-muted w-32 flex-shrink-0 pt-px">{label}</span>
-      <span className="text-[13px] text-gray-800 font-medium">{value}</span>
-    </div>
-  );
-}
-
-export default function PetDetailCard({ pet }: Readonly<Props>) {
-  const { t } = useTranslation('pets');
-  const navigate = useNavigate();
+export default function PetDetailCard({ pet }: Readonly<{ pet: AdminPet }>) {
+  const { t, i18n } = useTranslation('pets');
+  const or = (value: string | null) => value ?? t('none');
+  const date = (value: string | null) => (value ? formatDate(value, i18n.resolvedLanguage) : t('none'));
 
   return (
     <div className="space-y-4">
-      <Card className="p-5">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="text-[17px] font-bold">{pet.name}</h3>
-            <p className="text-[12px] text-muted mt-0.5">{pet.id}</p>
-          </div>
-          <StatusBadge status={pet.status} />
+      <Card className="p-5 flex items-center justify-between gap-3">
+        <div>
+          <h3 className="text-[17px] font-bold">{pet.name}</h3>
+          <p className="text-[12px] text-muted mt-0.5">{or(pet.licenceNumber)}</p>
         </div>
-        <h4 className="text-[11.5px] font-bold text-muted uppercase tracking-wide mb-2">{t('detail.basicInfo')}</h4>
-        <InfoRow label={t('table.species')}      value={pet.species} />
-        <InfoRow label={t('table.breed')}        value={pet.breed} />
-        <InfoRow label={t('detail.dob')}         value={pet.dob} />
-        <InfoRow label={t('detail.microchip')}   value={pet.microchip} />
+        <StatusBadge status={pet.status} />
       </Card>
 
-      <Card className="p-5">
-        <h4 className="text-[11.5px] font-bold text-muted uppercase tracking-wide mb-2">{t('detail.licenceInfo')}</h4>
-        <InfoRow label={t('detail.registered')}  value={pet.registered} />
-        <InfoRow label={t('detail.expiry')}      value={pet.licenceExpiry} />
-        <InfoRow label={t('table.district')}     value={pet.district} />
-      </Card>
+      <InfoCard
+        title={t('detail.basicInfo')}
+        rows={[
+          [t('table.species'), t(`species.${pet.species}`)],
+          [t('table.breed'), pet.breed],
+          [t('detail.sex'), t(`sex.${pet.sex}`)],
+          [t('detail.colour'), or(pet.colour)],
+          [t('detail.dob'), formatDate(pet.dob, i18n.resolvedLanguage)],
+          [t('detail.microchip'), or(pet.microchip)],
+          [t('detail.sterilisation'), t(pet.sterilised ? 'detail.yes' : 'detail.no')],
+          [t('detail.keptAt'), pet.city],
+          [t('table.district'), pet.district],
+        ]}
+      />
 
-      <Card className="p-5">
-        <h4 className="text-[11.5px] font-bold text-muted uppercase tracking-wide mb-2">{t('detail.ownerInfo')}</h4>
-        <InfoRow label={t('table.owner')} value={pet.owner} />
-        <InfoRow label="Owner ID"         value={pet.ownerId} />
-        <button
-          onClick={() => navigate(`/owners`)}
-          className="mt-3 text-[12.5px] text-primary font-semibold hover:underline"
-        >
+      <InfoCard
+        title={t('detail.licenceInfo')}
+        rows={[
+          [t('detail.licenceNumber'), or(pet.licenceNumber)],
+          [t('detail.licenceType'), pet.licenceType ? t(`types.${pet.licenceType}`) : t('none')],
+          [t('detail.issued'), date(pet.licenceIssuedAt)],
+          [t('detail.expiry'), date(pet.licenceExpiresAt)],
+          [t('detail.registered'), formatDate(pet.registeredAt, i18n.resolvedLanguage)],
+        ]}
+      />
+
+      <InfoCard title={t('detail.ownerInfo')} rows={[[t('table.owner'), or(pet.owner.fullName)]]}>
+        <Link to="/owners" className="inline-block mt-3 text-[12.5px] text-primary font-semibold hover:underline">
           {t('detail.viewOwner')} →
-        </button>
-      </Card>
+        </Link>
+      </InfoCard>
     </div>
   );
 }

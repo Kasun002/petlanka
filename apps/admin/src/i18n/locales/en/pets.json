@@ -4,18 +4,18 @@
     "allSpecies": "All Species",
     "allStatuses": "All Statuses",
     "allDistricts": "All Districts",
-    "searchPlaceholder": "Search pet, owner, microchip…"
+    "searchPlaceholder": "Search by pet, owner or licence no…"
   },
   "table": {
-    "id": "Pet ID",
-    "name": "Name",
-    "species": "Species",
-    "breed": "Breed",
+    "name": "Pet",
     "owner": "Owner",
     "district": "District",
-    "registered": "Registered",
-    "expiry": "Licence Expiry",
-    "status": "Status"
+    "expiry": "Expiry",
+    "status": "Status",
+    "licenceNumber": "Licence no.",
+    "speciesBreed": "Species / breed",
+    "species": "Species",
+    "breed": "Breed"
   },
   "detail": {
     "title": "Pet Details",
@@ -26,6 +26,35 @@
     "microchip": "Microchip No.",
     "registered": "Registered",
     "expiry": "Licence Expiry",
-    "viewOwner": "View Owner"
+    "viewOwner": "View Owner",
+    "sex": "Sex",
+    "sterilisation": "Sterilisation status",
+    "colour": "Colour",
+    "keptAt": "Kept at",
+    "licenceNumber": "Licence number",
+    "licenceType": "Licence type",
+    "issued": "Issued",
+    "yes": "Sterilised",
+    "no": "Non-sterilised"
+  },
+  "loading": "Loading…",
+  "loadError": "Could not load pets. Please try again.",
+  "empty": "No pets found.",
+  "notFound": "Pet not found.",
+  "none": "—",
+  "species": {
+    "Dog": "Dog",
+    "Cat": "Cat",
+    "Bird": "Bird",
+    "Rabbit": "Rabbit",
+    "Other": "Other"
+  },
+  "sex": {
+    "Male": "Male",
+    "Female": "Female"
+  },
+  "types": {
+    "ONE_YEAR": "1-year",
+    "THREE_YEAR": "3-year"
   }
 }

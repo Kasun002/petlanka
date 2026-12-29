@@ -9,9 +9,11 @@ const BADGE_STYLES: Record<string, { bg: string; color: string }> = {
 
 interface Props {
   status: string;
+  /** Overrides the status name. */
+  label?: string;
 }
 
-export default function StatusBadge({ status }: Readonly<Props>) {
+export default function StatusBadge({ status, label }: Readonly<Props>) {
   const { t } = useTranslation('common');
   const { bg, color } = BADGE_STYLES[status] ?? { bg: '#F3F4F6', color: '#6B7280' };
   return (
@@ -19,7 +21,7 @@ export default function StatusBadge({ status }: Readonly<Props>) {
       style={{ background: bg, color }}
       className="inline-block text-[10.5px] font-bold px-2 py-0.5 rounded-[6px]"
     >
-      {t(`status.${status}`, { defaultValue: status })}
+      {label ?? t(`status.${status}`, { defaultValue: status })}
     </span>
   );
 }

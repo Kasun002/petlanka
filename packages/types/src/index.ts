@@ -3,6 +3,7 @@
 
 export * from './auth';
 export * from './client';
+export * from './pet';
 export * from './validation';
 
 // Static Sri Lanka address reference data — used by client AddressFields and backend address validation.

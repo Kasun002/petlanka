@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next';
 
 const BADGE_STYLES: Record<string, { bg: string; color: string }> = {
+  ACTIVE:   { bg: '#E5F5EC', color: '#1E8A5F' },
+  EXPIRES:  { bg: '#FCF0DA', color: '#B4740C' },
+  EXPIRED:  { bg: '#FBE9E7', color: '#C0362C' },
   PENDING:  { bg: '#FCF0DA', color: '#B4740C' },
   APPROVED: { bg: '#E5F5EC', color: '#1E8A5F' },
   REJECTED: { bg: '#FBE9E7', color: '#C0362C' },

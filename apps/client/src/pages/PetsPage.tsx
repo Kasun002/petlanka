@@ -1,17 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import petsData from '../data/pets.json';
-import type { Pet } from '../types/pet';
-import PetListItem from '../components/pets/PetListItem';
-
-const pets = petsData as Pet[];
+import { usePets } from '../hooks/usePets';
+import LoadMessage from '../components/ui/LoadMessage';
+import PetList from '../components/pets/PetList';
 
 export default function PetsPage() {
   const { t } = useTranslation('pets');
   const navigate = useNavigate();
+  const pets = usePets();
 
   return (
-    <div className="px-5 pt-[18px] pb-4 md:max-w-[720px] md:mx-auto md:px-10 md:pt-8">
+    <div className="px-5 pt-[18px] pb-4 md:max-w-[1180px] md:mx-auto md:px-10 md:pt-8">
       <div className="flex items-center justify-between mb-5">
         <h1 className="text-[22px] font-bold font-display">{t('title')}</h1>
         <button
@@ -25,7 +24,9 @@ export default function PetsPage() {
         </button>
       </div>
 
-      {pets.length === 0 ? (
+      {pets.status !== 'ready' ? (
+        <LoadMessage status={pets.status} />
+      ) : pets.data.length === 0 ? (
         <div className="flex flex-col items-center justify-center pt-20 text-center">
           <div className="w-16 h-16 rounded-2xl bg-surface flex items-center justify-center mb-4">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#C4C0B8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="block">
@@ -43,9 +44,7 @@ export default function PetsPage() {
           </button>
         </div>
       ) : (
-        <div className="space-y-3 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
-          {pets.map((pet) => <PetListItem key={pet.id} pet={pet} />)}
-        </div>
+        <PetList pets={pets.data} />
       )}
     </div>
   );

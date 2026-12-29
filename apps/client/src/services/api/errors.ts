@@ -5,3 +5,8 @@ export const isNicInUse = (error: unknown) => isAxiosError(error) && error.respo
 
 /** 429 on OTP request or verify: an attempt or rate limit was hit. */
 export const isTooManyRequests = (error: unknown) => isAxiosError(error) && error.response?.status === 429;
+
+export const nullIfNotFound = (error: unknown): null => {
+  if (isAxiosError(error) && error.response?.status === 404) return null;
+  throw error;
+};

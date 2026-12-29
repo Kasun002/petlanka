@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { PetSpecies } from '../../types/pet';
+import type { PetSpecies } from '@petlanka/types';
 import FormField from '../ui/FormField';
 import SelectInput from '../ui/SelectInput';
 
