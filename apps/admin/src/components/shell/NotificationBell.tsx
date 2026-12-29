@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import notifData from '../../data/notifications.json';
 import NotificationPanel, { type Notification } from '../notifications/NotificationPanel';
 
 export default function NotificationBell() {
+  const { t } = useTranslation('shell');
   const [notifs, setNotifs] = useState<Notification[]>(notifData.list as Notification[]);
   const [notifOpen, setNotifOpen] = useState(false);
   const bellRef = useRef<HTMLButtonElement>(null);
@@ -15,6 +17,8 @@ export default function NotificationBell() {
         <div className="relative">
           <button
             ref={bellRef}
+            aria-label={t('notifications.title')}
+            aria-expanded={notifOpen}
             onClick={() => setNotifOpen((o) => !o)}
             className={`w-9 h-9 lg:w-[38px] lg:h-[38px] rounded-[10px] border flex items-center justify-center relative transition-colors shadow-sm ${notifOpen ? 'bg-[#E3F2ED] border-primary/30' : 'bg-white border-black/[0.1] hover:bg-surface'}`}
           >

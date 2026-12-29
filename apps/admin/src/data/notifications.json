@@ -3,56 +3,62 @@
     {
       "id": "N1",
       "type": "application",
-      "title": "New application submitted",
-      "body": "M. Fernando submitted APP-001 (New — Colombo)",
-      "route": "/applications/APP-001",
+      "title": "notifications.submitted.title",
+      "body": "notifications.submitted.body",
+      "route": "/applications",
       "read": false,
-      "time": "5m ago"
+      "time": "minutes",
+      "count": 5
     },
     {
       "id": "N2",
       "type": "assign",
-      "title": "Request needs assignment",
-      "body": "REQ-006 from C. Weerasinghe is unassigned",
+      "title": "notifications.unassigned.title",
+      "body": "notifications.unassigned.body",
       "route": "/assign",
       "read": false,
-      "time": "12m ago"
+      "time": "minutes",
+      "count": 12
     },
     {
       "id": "N3",
       "type": "expiry",
-      "title": "Licence expiring soon",
-      "body": "Max (PET-010) — expires 15 Jan 2026",
-      "route": "/pets/PET-010",
+      "title": "notifications.expiring.title",
+      "body": "notifications.expiring.body",
+      "route": "/pets",
       "read": false,
-      "time": "1h ago"
+      "time": "hours",
+      "count": 1
     },
     {
       "id": "N4",
       "type": "application",
-      "title": "Application approved",
-      "body": "APP-003 Tiger (R. Bandara) approved",
-      "route": "/applications/APP-003",
+      "title": "notifications.approved.title",
+      "body": "notifications.approved.body",
+      "route": "/applications",
       "read": true,
-      "time": "2h ago"
+      "time": "hours",
+      "count": 2
     },
     {
       "id": "N5",
       "type": "application",
-      "title": "Application rejected",
-      "body": "APP-004 Bella (A. Silva) — incomplete transfer docs",
-      "route": "/applications/APP-004",
+      "title": "notifications.rejected.title",
+      "body": "notifications.rejected.body",
+      "route": "/applications",
       "read": true,
-      "time": "3h ago"
+      "time": "hours",
+      "count": 3
     },
     {
       "id": "N6",
       "type": "assign",
-      "title": "Assignment completed",
-      "body": "REQ-008 assigned to R. Wijesinghe (Kurunegala)",
+      "title": "notifications.assigned.title",
+      "body": "notifications.assigned.body",
       "route": "/assign",
       "read": true,
-      "time": "5h ago"
+      "time": "hours",
+      "count": 5
     }
   ]
 }

@@ -1,12 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import homeData from '../data/home.json';
-import type { HomePet, HomeNotification } from '../types/home';
+import type { HomeNotification } from '../types/home';
 import RegisterPetBanner from '../components/home/RegisterPetBanner';
-import PetCard from '../components/home/PetCard';
+import HomePets from '../components/home/HomePets';
 import NotificationItem from '../components/home/NotificationItem';
 
-// TODO: replace with API call when /home endpoint exists
-const pets = homeData.pets as HomePet[];
+// MOCK: notifications arrive with a later feature.
 const notifications = homeData.notifications as HomeNotification[];
 
 export default function HomePage() {
@@ -32,17 +31,7 @@ export default function HomePage() {
       {/* Single-col on mobile, 2-col (2fr 1fr) on desktop */}
       <div className="md:grid md:grid-cols-[2fr_1fr] md:gap-5">
 
-        {/* My pets */}
-        <div>
-          <div className="flex items-center justify-between mb-2.5">
-            <h2 className="text-[15px] font-bold">{t('myPets')}</h2>
-            <button className="text-[12.5px] text-primary font-semibold">{t('viewAll')}</button>
-          </div>
-          {/* Mobile: horizontal scroll; Desktop: 2-col grid */}
-          <div className="flex gap-3 overflow-x-auto pb-1.5 mb-5 md:overflow-visible md:grid md:grid-cols-2">
-            {pets.map((pet) => <PetCard key={pet.id} pet={pet} />)}
-          </div>
-        </div>
+        <HomePets />
 
         {/* Notifications */}
         <div>

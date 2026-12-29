@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import type { ClientNotification, ClientNotificationType } from '../../types/notification';
 
 interface Props {
@@ -44,6 +45,7 @@ const TYPE_COLOR: Record<ClientNotificationType, string> = {
 
 export default function NotificationPanel({ notifications, onRead, onReadAll, onClose, anchorRef }: Readonly<Props>) {
   const navigate = useNavigate();
+  const { t } = useTranslation('shell');
   const panelRef = useRef<HTMLDivElement>(null);
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -77,7 +79,7 @@ export default function NotificationPanel({ notifications, onRead, onReadAll, on
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-black/[0.06]">
         <div className="flex items-center gap-2">
-          <span className="text-[14px] font-bold">Notifications</span>
+          <span className="text-[14px] font-bold">{t('notifications.title')}</span>
           {unreadCount > 0 && (
             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-orange text-white leading-none">
               {unreadCount}
@@ -86,7 +88,7 @@ export default function NotificationPanel({ notifications, onRead, onReadAll, on
         </div>
         {unreadCount > 0 && (
           <button onClick={onReadAll} className="text-[11.5px] text-primary font-semibold hover:underline">
-            Mark all read
+            {t('notifications.markAllRead')}
           </button>
         )}
       </div>
@@ -94,7 +96,7 @@ export default function NotificationPanel({ notifications, onRead, onReadAll, on
       {/* List */}
       <div className="max-h-[380px] overflow-y-auto divide-y divide-black/[0.04]">
         {notifications.length === 0 ? (
-          <div className="py-10 text-center text-[13px] text-muted">No notifications</div>
+          <div className="py-10 text-center text-[13px] text-muted">{t('notifications.empty')}</div>
         ) : (
           notifications.map((n) => (
             <button
@@ -107,10 +109,10 @@ export default function NotificationPanel({ notifications, onRead, onReadAll, on
               </div>
               <div className="flex-1 min-w-0">
                 <p className={`text-[13px] leading-snug ${!n.read ? 'font-semibold text-gray-900' : 'font-medium text-gray-700'}`}>
-                  {n.title}
+                  {t(n.title)}
                 </p>
-                <p className="text-[11.5px] text-muted mt-0.5 truncate">{n.body}</p>
-                <p className="text-[11px] text-muted/70 mt-1">{n.time}</p>
+                <p className="text-[11.5px] text-muted mt-0.5 truncate">{t(n.body)}</p>
+                <p className="text-[11px] text-muted/70 mt-1">{t(n.time)}</p>
               </div>
               {!n.read && (
                 <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-1.5" />

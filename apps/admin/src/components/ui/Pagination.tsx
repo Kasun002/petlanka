@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 interface Props {
   total: number;
   perPage: number;
@@ -6,6 +8,7 @@ interface Props {
 }
 
 export default function Pagination({ total, perPage, current, onChange }: Readonly<Props>) {
+  const { t } = useTranslation('common');
   const totalPages = Math.ceil(total / perPage);
   if (totalPages <= 1) return null;
 
@@ -25,7 +28,7 @@ export default function Pagination({ total, perPage, current, onChange }: Readon
   return (
     <div className="flex items-center justify-between px-5 py-3.5 border-t border-black/[0.06]">
       <p className="text-[12px] text-muted">
-        {(current - 1) * perPage + 1}–{Math.min(current * perPage, total)} of {total}
+        {t('pagination.range', { from: (current - 1) * perPage + 1, to: Math.min(current * perPage, total), total })}
       </p>
       <div className="flex items-center gap-1">
         <button

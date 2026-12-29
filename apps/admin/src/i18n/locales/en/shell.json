@@ -14,5 +14,38 @@
   },
   "header": {
     "searchPlaceholder": "Search applications, pets, owners…"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all read",
+    "empty": "No notifications",
+    "submitted": {
+      "title": "New application submitted",
+      "body": "A new application is waiting for review"
+    },
+    "unassigned": {
+      "title": "Request needs assignment",
+      "body": "A request is waiting to be assigned"
+    },
+    "expiring": {
+      "title": "Licence expiring soon",
+      "body": "A pet licence is due for renewal"
+    },
+    "approved": {
+      "title": "Application approved",
+      "body": "An application was approved"
+    },
+    "rejected": {
+      "title": "Application rejected",
+      "body": "An application was rejected — incomplete documents"
+    },
+    "assigned": {
+      "title": "Assignment completed",
+      "body": "A request was assigned to an officer"
+    },
+    "time": {
+      "minutes": "{{count}}m ago",
+      "hours": "{{count}}h ago"
+    }
   }
 }

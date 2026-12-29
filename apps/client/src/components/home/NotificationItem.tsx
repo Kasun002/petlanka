@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { HomeNotification, NotificationType } from '../../types/home';
 
 const ICON_STYLES: Record<NotificationType, { bg: string; stroke: string }> = {
@@ -40,6 +41,7 @@ interface Props {
 }
 
 export default function NotificationItem({ notification, isLast = false }: Props) {
+  const { t } = useTranslation();
   const { bg, stroke } = ICON_STYLES[notification.type];
   return (
     <div className={`flex gap-3 px-4 py-3.5 ${isLast ? '' : 'border-b border-black/[0.06]'}`}>
@@ -50,8 +52,8 @@ export default function NotificationItem({ notification, isLast = false }: Props
         <NotificationIcon type={notification.type} />
       </div>
       <div>
-        <p className="text-[13px] font-semibold leading-snug">{notification.title}</p>
-        <p className="text-[11.5px] text-muted mt-0.5">{notification.subtitle}</p>
+        <p className="text-[13px] font-semibold leading-snug">{t(notification.title)}</p>
+        <p className="text-[11.5px] text-muted mt-0.5">{t(notification.subtitle)}</p>
       </div>
     </div>
   );

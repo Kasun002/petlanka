@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useLoadClientProfile } from '../hooks/useClientProfile';
 import { getInitials } from '../components/profile/getInitials';
 import LanguageSwitcher from '../components/ui/LanguageSwitcher';
-import NotificationPanel from '../components/notifications/NotificationPanel';
+import NotificationBell from '../components/notifications/NotificationBell';
 import notificationsData from '../data/notifications.json';
 import type { ClientNotification } from '../types/notification';
 
@@ -17,10 +17,6 @@ export default function AppShell() {
   const name = profileState.profile?.fullName;
 
   const [notifs, setNotifs] = useState<ClientNotification[]>(notificationsData as ClientNotification[]);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const bellRef = useRef<HTMLButtonElement>(null);
-
-  const unreadCount = notifs.filter((n) => !n.read).length;
   const markRead = (id: string) => setNotifs((prev) => prev.map((n) => n.id === id ? { ...n, read: true } : n));
   const markAllRead = () => setNotifs((prev) => prev.map((n) => ({ ...n, read: true })));
 
@@ -50,34 +46,7 @@ export default function AppShell() {
     { to: '/profile', label: t('nav.profile') },
   ];
 
-  const bellButton = (stroke: string, border: string) => (
-    <div className="relative">
-      <button
-        ref={bellRef}
-        onClick={() => setNotifOpen((o) => !o)}
-        className={`w-10 h-10 md:w-[38px] md:h-[38px] rounded-xl md:rounded-[10px] flex items-center justify-center relative transition-colors ${border} ${notifOpen ? 'opacity-80' : ''}`}
-      >
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="block">
-          <path d="M6 10a6 6 0 1 1 12 0c0 5 2 7 2 7H4s2-2 2-7" />
-          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-        </svg>
-      </button>
-      {unreadCount > 0 && (
-        <span className="absolute -top-[4px] -right-[4px] min-w-[16px] h-[16px] px-[3px] rounded-full bg-orange text-white text-[9px] font-bold flex items-center justify-center leading-none pointer-events-none">
-          {unreadCount}
-        </span>
-      )}
-      {notifOpen && (
-        <NotificationPanel
-          notifications={notifs}
-          onRead={markRead}
-          onReadAll={markAllRead}
-          onClose={() => setNotifOpen(false)}
-          anchorRef={bellRef}
-        />
-      )}
-    </div>
-  );
+  const bell = { notifications: notifs, onRead: markRead, onReadAll: markAllRead };
 
   return (
     <div className="min-h-screen bg-surface flex flex-col font-body">
@@ -88,13 +57,13 @@ export default function AppShell() {
             <p className="text-[12.5px] text-white/75 mb-0.5">{t('header.greeting')}</p>
             {name && <h1 className="text-[20px] font-bold text-white font-display break-words">{name}</h1>}
           </div>
-          {bellButton('#fff', 'bg-white/[0.14]')}
+          <NotificationBell {...bell} stroke="#fff" className="bg-white/[0.14]" />
         </div>
       </header>}
 
       {/* Desktop top nav */}
-      <header className="hidden md:flex h-[72px] bg-white border-b border-black/[0.08] px-10 items-center justify-between flex-shrink-0">
-        <div className="flex items-center gap-10">
+      <header className="hidden md:flex h-[72px] bg-white border-b border-black/[0.08] px-4 lg:px-10 items-center justify-between flex-shrink-0">
+        <div className="flex items-center gap-3 lg:gap-10">
           <div className="flex items-center gap-2.5">
             <div className="w-[34px] h-[34px] rounded-[9px] bg-primary flex items-center justify-center">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="block">
@@ -102,15 +71,15 @@ export default function AppShell() {
                 <path d="M8.5 13.2c-2 .6-3.2 2.2-3 4 .2 1.8 1.8 2.8 3.5 2.2.9-.3 1.7-.3 2.6 0l.4.1c.9.3 1.7.3 2.6 0 1.7-.6 3.3-1.6 3.5-3.4.2-1.8-1-3.4-3-4-2.1-.6-4.5-.6-6.6 0Z" />
               </svg>
             </div>
-            <span className="font-display font-bold text-[15.5px]">PetLanka</span>
+            <span className="font-display font-bold text-[15.5px] hidden lg:inline">PetLanka</span>
           </div>
-          <nav className="flex gap-1">
+          <nav className="flex lg:gap-1">
             {NAV_LINKS.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
                 className={({ isActive }) =>
-                  `px-3 py-1.5 rounded-lg text-[13.5px] font-medium transition-colors ${isActive ? 'bg-[#E3F2ED] text-primary' : 'text-gray-600 hover:bg-surface'}`
+                  `px-1.5 lg:px-3 py-1.5 rounded-lg text-[12px] lg:text-[13.5px] font-medium transition-colors ${isActive ? 'bg-[#E3F2ED] text-primary' : 'text-gray-600 hover:bg-surface'}`
                 }
               >
                 {l.label}
@@ -118,9 +87,9 @@ export default function AppShell() {
             ))}
           </nav>
         </div>
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-2 lg:gap-3.5">
           <LanguageSwitcher />
-          {bellButton('#0F7A63', 'bg-white border border-black/[0.1] shadow-sm hover:bg-surface')}
+          <NotificationBell {...bell} stroke="#0F7A63" className="bg-white border border-black/[0.1] shadow-sm hover:bg-surface" />
           {name && (
             <div aria-hidden="true" className="w-[38px] h-[38px] rounded-[10px] bg-primary flex items-center justify-center text-white font-bold text-[13px]">
               {getInitials(name)}

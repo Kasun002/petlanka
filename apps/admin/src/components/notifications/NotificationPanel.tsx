@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export interface Notification {
   id: string;
@@ -8,7 +9,8 @@ export interface Notification {
   body: string;
   route: string;
   read: boolean;
-  time: string;
+  time: 'minutes' | 'hours';
+  count: number;
 }
 
 interface Props {
@@ -47,6 +49,7 @@ const TYPE_COLOR: Record<Notification['type'], string> = {
 
 export default function NotificationPanel({ notifications, onRead, onReadAll, onClose, anchorRef }: Readonly<Props>) {
   const navigate = useNavigate();
+  const { t } = useTranslation('shell');
   const panelRef = useRef<HTMLDivElement>(null);
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -75,12 +78,12 @@ export default function NotificationPanel({ notifications, onRead, onReadAll, on
   return (
     <div
       ref={panelRef}
-      className="absolute top-[calc(100%+10px)] right-0 z-50 w-[min(340px,calc(100vw-2rem))] bg-white rounded-2xl shadow-xl border border-black/[0.08] overflow-hidden"
+      className="fixed inset-x-4 top-[68px] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-[340px] bg-white rounded-2xl shadow-xl border border-black/[0.08] overflow-hidden"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-black/[0.06]">
         <div className="flex items-center gap-2">
-          <span className="text-[14px] font-bold">Notifications</span>
+          <span className="text-[14px] font-bold">{t('notifications.title')}</span>
           {unreadCount > 0 && (
             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-orange text-white">
               {unreadCount}
@@ -92,7 +95,7 @@ export default function NotificationPanel({ notifications, onRead, onReadAll, on
             onClick={onReadAll}
             className="text-[11.5px] text-primary font-semibold hover:underline"
           >
-            Mark all read
+            {t('notifications.markAllRead')}
           </button>
         )}
       </div>
@@ -100,7 +103,7 @@ export default function NotificationPanel({ notifications, onRead, onReadAll, on
       {/* List */}
       <div className="max-h-[380px] overflow-y-auto divide-y divide-black/[0.04]">
         {notifications.length === 0 ? (
-          <div className="py-10 text-center text-[13px] text-muted">No notifications</div>
+          <div className="py-10 text-center text-[13px] text-muted">{t('notifications.empty')}</div>
         ) : (
           notifications.map((n) => (
             <button
@@ -113,10 +116,10 @@ export default function NotificationPanel({ notifications, onRead, onReadAll, on
               </div>
               <div className="flex-1 min-w-0">
                 <p className={`text-[13px] leading-snug ${!n.read ? 'font-semibold text-gray-900' : 'font-medium text-gray-700'}`}>
-                  {n.title}
+                  {t(n.title)}
                 </p>
-                <p className="text-[11.5px] text-muted mt-0.5 truncate">{n.body}</p>
-                <p className="text-[11px] text-muted/70 mt-1">{n.time}</p>
+                <p className="text-[11.5px] text-muted mt-0.5 truncate">{t(n.body)}</p>
+                <p className="text-[11px] text-muted/70 mt-1">{t(`notifications.time.${n.time}`, { count: n.count })}</p>
               </div>
               {!n.read && (
                 <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-1.5" />
