@@ -104,6 +104,8 @@ export class AuthService {
     });
     const sub = expected === 'admin' ? record?.adminId : record?.userId;
     if (!record || !sub) throw new UnauthorizedException();
+    // Read again rather than copy from the old token: the role may have changed.
+    const role = expected === 'admin' ? await this.activeAdminRole(sub) : undefined;
 
     // Conditional revoke: of two parallel calls with one token, only one gets count 1.
     const { count } = await this.prisma.refreshToken.updateMany({
@@ -112,7 +114,16 @@ export class AuthService {
     });
     if (count !== 1) throw new UnauthorizedException();
 
-    return this.issueTokens(sub, expected);
+    return this.issueTokens(sub, expected, role);
+  }
+
+  private async activeAdminRole(id: string): Promise<string> {
+    const admin = await this.prisma.admin.findUnique({
+      where: { id },
+      select: { role: true, isActive: true },
+    });
+    if (!admin?.isActive) throw new UnauthorizedException();
+    return admin.role;
   }
 
   private isRefreshToken(rawToken: string): boolean {
