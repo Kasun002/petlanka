@@ -4,6 +4,7 @@ import * as bcrypt from 'bcryptjs';
 import { createHash, randomInt, randomUUID } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { identifierWhere, OtpIdentifier } from './identifier';
+import { LoginAttempts } from './login-attempts';
 import { AuthTokens, JwtPayload, RoleName } from '@petlanka/types';
 
 const OTP_TTL_MS = 5 * 60 * 1000;
@@ -16,11 +17,16 @@ const OTP_WINDOW_MS = 15 * 60 * 1000;
 const tooManyRequests = (message: string): HttpException =>
   new HttpException(message, HttpStatus.TOO_MANY_REQUESTS);
 
+// compared when there is no usable account, so that case takes as long as a wrong password
+const NO_ACCOUNT_HASH = bcrypt.hashSync(randomUUID(), BCRYPT_ROUNDS);
+
 // Not bcrypt: it ignores everything past 72 bytes, so all JWTs of one user would match.
 const hashToken = (raw: string): string => createHash('sha256').update(raw).digest('hex');
 
 @Injectable()
 export class AuthService {
+  private readonly adminLogins = new LoginAttempts();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
@@ -78,8 +84,10 @@ export class AuthService {
     sub: string,
     type: 'client' | 'admin',
     role?: string,
+    // admin tokens only: Admin.tokenVersion at sign-in
+    ver?: number,
   ): Promise<AuthTokens> {
-    const claims = { sub, type, role: role as RoleName | undefined };
+    const claims = { sub, type, role: role as RoleName | undefined, ver };
     const access: JwtPayload = { ...claims, use: 'access' };
     const refresh: JwtPayload = { ...claims, use: 'refresh' };
 
@@ -94,18 +102,23 @@ export class AuthService {
       },
     });
 
+    if (type === 'admin') {
+      await this.prisma.admin.update({ where: { id: sub }, data: { lastActiveAt: new Date() } });
+    }
+
     return { accessToken, refreshToken, expiresIn: 15 * 60 };
   }
 
   async refreshTokens(rawToken: string, expected: 'client' | 'admin'): Promise<AuthTokens> {
-    if (!this.isRefreshToken(rawToken)) throw new UnauthorizedException();
+    const claims = this.refreshClaims(rawToken);
+    if (!claims) throw new UnauthorizedException();
     const record = await this.prisma.refreshToken.findUnique({
       where: { token: hashToken(rawToken), revokedAt: null, expiresAt: { gt: new Date() } },
     });
     const sub = expected === 'admin' ? record?.adminId : record?.userId;
     if (!record || !sub) throw new UnauthorizedException();
     // Read again rather than copy from the old token: the role may have changed.
-    const role = expected === 'admin' ? await this.activeAdminRole(sub) : undefined;
+    const admin = expected === 'admin' ? await this.activeAdmin(sub, claims.ver) : undefined;
 
     // Conditional revoke: of two parallel calls with one token, only one gets count 1.
     const { count } = await this.prisma.refreshToken.updateMany({
@@ -114,23 +127,27 @@ export class AuthService {
     });
     if (count !== 1) throw new UnauthorizedException();
 
-    return this.issueTokens(sub, expected, role);
+    return this.issueTokens(sub, expected, admin?.role, admin?.tokenVersion);
   }
 
-  private async activeAdminRole(id: string): Promise<string> {
+  private async activeAdmin(
+    id: string,
+    ver = 0,
+  ): Promise<{ role: string; tokenVersion: number }> {
     const admin = await this.prisma.admin.findUnique({
       where: { id },
-      select: { role: true, isActive: true },
+      select: { role: true, isActive: true, tokenVersion: true },
     });
-    if (!admin?.isActive) throw new UnauthorizedException();
-    return admin.role;
+    if (!admin?.isActive || admin.tokenVersion !== ver) throw new UnauthorizedException();
+    return admin;
   }
 
-  private isRefreshToken(rawToken: string): boolean {
+  private refreshClaims(rawToken: string): JwtPayload | null {
     try {
-      return this.jwt.verify<JwtPayload>(rawToken).use === 'refresh';
+      const claims = this.jwt.verify<JwtPayload>(rawToken);
+      return claims.use === 'refresh' ? claims : null;
     } catch {
-      return false;
+      return null;
     }
   }
 
@@ -144,10 +161,26 @@ export class AuthService {
   async validateAdmin(
     email: string,
     password: string,
-  ): Promise<{ id: string; email: string; firstName: string; lastName: string; role: string } | null> {
-    const admin = await this.prisma.admin.findUnique({ where: { email } });
-    if (!admin || !admin.isActive) return null;
-    return (await bcrypt.compare(password, admin.passwordHash)) ? admin : null;
+  ): Promise<{
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    tokenVersion: number;
+  } | null> {
+    this.adminLogins.claim(email);
+    // accounts created in the app are stored lower case
+    const lower = email.toLowerCase();
+    let admin = await this.prisma.admin.findUnique({ where: { email } });
+    if (!admin && lower !== email) {
+      admin = await this.prisma.admin.findUnique({ where: { email: lower } });
+    }
+    const usable = admin?.isActive ? admin : null;
+    const matches = await bcrypt.compare(password, usable?.passwordHash ?? NO_ACCOUNT_HASH);
+    if (!usable || !matches) return null;
+    this.adminLogins.clear(email);
+    return usable;
   }
 
 }

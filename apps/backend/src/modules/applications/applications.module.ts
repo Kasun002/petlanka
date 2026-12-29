@@ -3,6 +3,7 @@ import { AdminApplicationsService } from './admin-applications.service';
 import { ApplicationResponseService } from './application-response.service';
 import { ApplicationReviewService } from './application-review.service';
 import { ApplicationsService } from './applications.service';
+import { AssignmentService } from './assignment.service';
 import { DocumentStorage } from './document-storage';
 
 @Module({
@@ -11,6 +12,7 @@ import { DocumentStorage } from './document-storage';
     ApplicationResponseService,
     ApplicationReviewService,
     AdminApplicationsService,
+    AssignmentService,
     DocumentStorage,
   ],
   exports: [
@@ -18,6 +20,7 @@ import { DocumentStorage } from './document-storage';
     ApplicationResponseService,
     ApplicationReviewService,
     AdminApplicationsService,
+    AssignmentService,
   ],
 })
 export class ApplicationsModule {}

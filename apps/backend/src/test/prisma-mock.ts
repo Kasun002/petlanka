@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 // Plain object mock — cast to PrismaService avoids satisfies-type-check complexity
 // while still giving tests a typed handle to configure mocks.
 const mock = {
+  $queryRaw: jest.fn(),
   user: {
     findFirst: jest.fn(),
     findUnique: jest.fn(),
@@ -13,6 +14,10 @@ const mock = {
   admin: {
     findUnique: jest.fn(),
     findFirst: jest.fn(),
+    findMany: jest.fn(),
+    count: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
   },
   otpCode: {
     create: jest.fn(),

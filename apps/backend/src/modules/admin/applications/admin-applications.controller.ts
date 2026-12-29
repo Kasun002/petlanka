@@ -23,7 +23,7 @@ import { RolesGuard } from '../../auth/guards/roles.guard';
 import { RejectApplicationDto, RequestInfoDto, ReviewNotesDto } from './dto/decision.dto';
 import { ListAdminApplicationsDto } from './dto/list-admin-applications.dto';
 
-// per-role permissions come with user assignment (f5)
+// what each role sees is narrowed in the services (scopeFor)
 const ALL_ROLES = Object.values(RoleName);
 
 @Controller({ path: 'admin/applications', version: '1' })
@@ -36,20 +36,29 @@ export class AdminApplicationsController {
   ) {}
 
   @Get()
-  list(@Query() query: ListAdminApplicationsDto): Promise<AdminApplicationList> {
-    return this.applications.list(query);
+  list(
+    @CurrentUser() admin: AuthenticatedUser,
+    @Query() query: ListAdminApplicationsDto,
+  ): Promise<AdminApplicationList> {
+    return this.applications.list(query, admin);
   }
 
   @Get(':id')
-  get(@Param() { id }: ApplicationIdDto): Promise<AdminApplication> {
-    return this.applications.get(id);
+  get(
+    @CurrentUser() admin: AuthenticatedUser,
+    @Param() { id }: ApplicationIdDto,
+  ): Promise<AdminApplication> {
+    return this.applications.get(id, admin);
   }
 
   @Get(':id/documents/:documentId')
   @Header('X-Content-Type-Options', 'nosniff')
   @Header('Cache-Control', 'private, no-store')
-  async document(@Param() { id, documentId }: DocumentParamsDto): Promise<StreamableFile> {
-    const file = await this.applications.getDocument(id, documentId);
+  async document(
+    @CurrentUser() admin: AuthenticatedUser,
+    @Param() { id, documentId }: DocumentParamsDto,
+  ): Promise<StreamableFile> {
+    const file = await this.applications.getDocument(id, documentId, admin);
     return new StreamableFile(file.data, {
       type: file.mimeType,
       disposition: `attachment; filename="${file.fileName}"`,
@@ -62,8 +71,8 @@ export class AdminApplicationsController {
     @CurrentUser() admin: AuthenticatedUser,
     @Param() { id }: ApplicationIdDto,
   ): Promise<AdminApplication> {
-    await this.review.approve(admin.id, id);
-    return this.applications.get(id);
+    await this.review.approve(admin, id);
+    return this.applications.get(id, admin);
   }
 
   @Post(':id/reject')
@@ -73,8 +82,8 @@ export class AdminApplicationsController {
     @Param() { id }: ApplicationIdDto,
     @Body() { reason }: RejectApplicationDto,
   ): Promise<AdminApplication> {
-    await this.review.reject(admin.id, id, reason);
-    return this.applications.get(id);
+    await this.review.reject(admin, id, reason);
+    return this.applications.get(id, admin);
   }
 
   @Post(':id/request-info')
@@ -84,16 +93,17 @@ export class AdminApplicationsController {
     @Param() { id }: ApplicationIdDto,
     @Body() body: RequestInfoDto,
   ): Promise<AdminApplication> {
-    await this.review.requestInfo(admin.id, id, body);
-    return this.applications.get(id);
+    await this.review.requestInfo(admin, id, body);
+    return this.applications.get(id, admin);
   }
 
   @Put(':id/notes')
   async notes(
+    @CurrentUser() admin: AuthenticatedUser,
     @Param() { id }: ApplicationIdDto,
     @Body() { notes }: ReviewNotesDto,
   ): Promise<AdminApplication> {
-    await this.review.saveNotes(id, notes);
-    return this.applications.get(id);
+    await this.review.saveNotes(admin, id, notes);
+    return this.applications.get(id, admin);
   }
 }

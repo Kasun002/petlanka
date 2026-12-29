@@ -10,6 +10,8 @@ export interface JwtPayload {
   role?: RoleName;
   /** Stops a refresh token being used as a Bearer access token, and the reverse. */
   use: 'access' | 'refresh';
+  /** Admin tokens: rejected once the account's role or active state has changed. */
+  ver?: number;
   iat?: number;
   exp?: number;
 }

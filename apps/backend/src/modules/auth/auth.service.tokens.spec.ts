@@ -146,7 +146,7 @@ describe('AuthService tokens', () => {
       );
       prismaMock.refreshToken.updateMany.mockResolvedValue({ count: 1 });
       prismaMock.refreshToken.create.mockResolvedValue({});
-      prismaMock.admin.findUnique.mockResolvedValue({ role: 'ADMIN', isActive: true });
+      prismaMock.admin.findUnique.mockResolvedValue({ role: 'ADMIN', isActive: true, tokenVersion: 0 });
       const tokens = await service.refreshTokens('old-token', 'admin');
       expect(typeof tokens.accessToken).toBe('string');
       const payload = jwtMock.sign.mock.calls[0][0];
@@ -165,6 +165,18 @@ describe('AuthService tokens', () => {
       expect(prismaMock.refreshToken.create).not.toHaveBeenCalled();
     },
   );
+
+  it('refuses an admin refresh token from before a role change or deactivation', async () => {
+    jwtMock.verify.mockReturnValue({ use: 'refresh', ver: 0 });
+    prismaMock.refreshToken.findUnique.mockResolvedValue({ id: 'rt-1', adminId: 'admin-1' });
+    prismaMock.admin.findUnique.mockResolvedValue({
+      role: 'SUPER_ADMIN',
+      isActive: true,
+      tokenVersion: 1,
+    });
+    await expect(service.refreshTokens('old-token', 'admin')).rejects.toThrow(UnauthorizedException);
+    expect(prismaMock.refreshToken.create).not.toHaveBeenCalled();
+  });
 
   // ─── revokeRefreshToken ────────────────────────────────────────────────────
 
