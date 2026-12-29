@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
-import { verifyOtp, registerClient } from '../../services/api/auth';
+import { verifyOtp, requestOtp, registerClient } from '../../services/api/auth';
 import WelcomePage from './WelcomePage';
 import LoginPage from './LoginPage';
 import OtpVerifyPage from './OtpVerifyPage';
@@ -28,7 +28,32 @@ function setup(path: string, state?: unknown) {
   return userEvent.setup();
 }
 
+const tooMany = { isAxiosError: true, response: { status: 429 } };
+
 describe('client auth flow', () => {
+  it('says to request a new code after too many wrong attempts', async () => {
+    vi.mocked(verifyOtp).mockRejectedValueOnce(tooMany);
+    const user = setup('/login/verify', otpState);
+    for (const box of screen.getAllByRole('textbox')) await user.type(box, '1');
+    await user.click(screen.getByRole('button', { name: /verify/i }));
+    expect(await screen.findByText(/too many attempts/i)).toBeInTheDocument();
+  });
+
+  it('says to wait when resending is rate limited', async () => {
+    vi.mocked(requestOtp).mockRejectedValueOnce(tooMany);
+    const user = setup('/login/verify', otpState);
+    await user.click(screen.getByRole('button', { name: /resend/i }));
+    expect(await screen.findByText(/too many code requests/i)).toBeInTheDocument();
+  });
+
+  it('says to wait when requesting a code is rate limited', async () => {
+    vi.mocked(requestOtp).mockRejectedValueOnce(tooMany);
+    const user = setup('/login');
+    await user.type(screen.getByRole('textbox'), '771234567');
+    await user.click(screen.getByRole('button', { name: /send one-time code/i }));
+    expect(await screen.findByText(/too many code requests/i)).toBeInTheDocument();
+  });
+
   it('takes a guest who chose Sign Up to a create-account verification step', async () => {
     const user = setup('/');
     await user.click(screen.getByRole('button', { name: /sign up/i }));

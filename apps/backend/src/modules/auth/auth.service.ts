@@ -1,7 +1,7 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
-import { createHash, randomUUID } from 'crypto';
+import { createHash, randomInt, randomUUID } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { identifierWhere, OtpIdentifier } from './identifier';
 import { AuthTokens, JwtPayload, RoleName } from '@petlanka/types';
@@ -9,6 +9,12 @@ import { AuthTokens, JwtPayload, RoleName } from '@petlanka/types';
 const OTP_TTL_MS = 5 * 60 * 1000;
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const BCRYPT_ROUNDS = 10;
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_MAX_UNUSED_CODES = 3;
+const OTP_WINDOW_MS = 15 * 60 * 1000;
+
+const tooManyRequests = (message: string): HttpException =>
+  new HttpException(message, HttpStatus.TOO_MANY_REQUESTS);
 
 // Not bcrypt: it ignores everything past 72 bytes, so all JWTs of one user would match.
 const hashToken = (raw: string): string => createHash('sha256').update(raw).digest('hex');
@@ -21,7 +27,19 @@ export class AuthService {
   ) {}
 
   async generateOtp(userId: string): Promise<string> {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const now = new Date();
+    // ponytail: parallel requests can slip past this count; the per-IP throttle bounds it.
+    const recent = await this.prisma.otpCode.count({
+      where: { userId, usedAt: null, createdAt: { gt: new Date(now.getTime() - OTP_WINDOW_MS) } },
+    });
+    if (recent >= OTP_MAX_UNUSED_CODES) throw tooManyRequests('Too many code requests');
+    // Only the newest code may ever be guessed.
+    await this.prisma.otpCode.updateMany({
+      where: { userId, usedAt: null },
+      data: { expiresAt: now },
+    });
+
+    const code = String(randomInt(100000, 1000000));
     const hash = await bcrypt.hash(code, BCRYPT_ROUNDS);
     await this.prisma.otpCode.create({
       data: {
@@ -41,6 +59,12 @@ export class AuthService {
     });
 
     if (!otp) return false;
+    // Claim an attempt before comparing, so parallel guesses cannot exceed the cap.
+    const { count } = await this.prisma.otpCode.updateMany({
+      where: { id: otp.id, usedAt: null, attempts: { lt: OTP_MAX_ATTEMPTS } },
+      data: { attempts: { increment: 1 } },
+    });
+    if (count !== 1) throw tooManyRequests('Too many attempts, request a new code');
     if (!(await bcrypt.compare(code, otp.code))) return false;
 
     await this.prisma.otpCode.update({

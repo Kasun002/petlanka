@@ -60,6 +60,8 @@ describe('AuthService OTP and admin credentials', () => {
       ...overrides,
     });
 
+    beforeEach(() => prismaMock.otpCode.updateMany.mockResolvedValue({ count: 1 }));
+
     it('returns true and marks OTP used for a valid code', async () => {
       prismaMock.otpCode.findFirst.mockResolvedValue(makeOtp());
       prismaMock.otpCode.update.mockResolvedValue({});
