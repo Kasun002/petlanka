@@ -7,6 +7,7 @@ import { SL_PHONE_REGEX } from '@petlanka/types';
 import PhoneInput from '../../components/auth/PhoneInput';
 import FormField from '../../components/ui/FormField';
 import { requestOtp } from '../../services/api/auth';
+import { isTooManyRequests } from '../../services/api/errors';
 
 interface LoginForm {
   phone: string;
@@ -40,8 +41,8 @@ export default function LoginPage() {
     try {
       await requestOtp(identifierType === 'phone' ? { phone: identifier } : { email: identifier });
       navigate('/login/verify', { state: { identifier, type: identifierType } as OtpVerifyRouteState });
-    } catch {
-      setApiError(t('login.failed'));
+    } catch (error) {
+      setApiError(t(isTooManyRequests(error) ? 'login.tooManyRequests' : 'login.failed'));
     }
   });
 

@@ -40,6 +40,7 @@ model OtpCode {
   userId    String
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   code      String
+  attempts  Int       @default(0)
   expiresAt DateTime
   usedAt    DateTime?
   createdAt DateTime  @default(now())

@@ -7,6 +7,7 @@ import type { OtpVerifyRouteState } from '@petlanka/types';
 import OtpInput from '../../components/auth/OtpInput';
 import FormField from '../../components/ui/FormField';
 import { verifyOtp, requestOtp } from '../../services/api/auth';
+import { isTooManyRequests } from '../../services/api/errors';
 import { useAuth } from '../../context/AuthContext';
 
 interface OtpForm {
@@ -55,8 +56,8 @@ export default function OtpVerifyPage() {
         replace: true,
         state: res.isNewUser ? routeState : null,
       });
-    } catch {
-      setApiError(t('otp.invalidCode'));
+    } catch (error) {
+      setApiError(t(isTooManyRequests(error) ? 'otp.tooManyAttempts' : 'otp.invalidCode'));
     }
   });
 
@@ -69,8 +70,8 @@ export default function OtpVerifyPage() {
           : { email: routeState.identifier },
       );
       setResendCooldown(60);
-    } catch {
-      setApiError(t('otp.resendFailed'));
+    } catch (error) {
+      setApiError(t(isTooManyRequests(error) ? 'login.tooManyRequests' : 'otp.resendFailed'));
     }
   };
 

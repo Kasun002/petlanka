@@ -1,3 +1,4 @@
+import { ThrottlerModule } from '@nestjs/throttler';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ExecutionContext, INestApplication, VersioningType } from '@nestjs/common';
 import { ClientAuthController } from '../modules/client/auth/client-auth.controller';
@@ -23,8 +24,9 @@ export const mockJwtGuard = {
   }),
 };
 
-export async function createClientAuthApp(): Promise<INestApplication> {
+export async function createClientAuthApp(ipLimit = 1000): Promise<INestApplication> {
   const module: TestingModule = await Test.createTestingModule({
+    imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: ipLimit }])],
     controllers: [ClientAuthController],
     providers: [{ provide: AuthService, useValue: authMock }, prismaMockProvider, UsersService],
   })

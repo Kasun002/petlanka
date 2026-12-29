@@ -6,6 +6,7 @@ import {
   Post,
   UnauthorizedException,
   UseGuards, Logger } from '@nestjs/common';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { identifierWhere } from '../../auth/identifier';
 import { AuthService } from '../../auth/auth.service';
 import { JwtGuard } from '../../auth/guards/jwt.guard';
@@ -34,6 +35,7 @@ export class ClientAuthController {
   ) {}
 
   @Post('otp/request')
+  @UseGuards(ThrottlerGuard)
   async requestOtp(@Body() dto: RequestOtpDto): Promise<OtpRequestResponse> {
     const where = identifierWhere(dto);
     const user = await this.prisma.user.upsert({
@@ -50,6 +52,7 @@ export class ClientAuthController {
   }
 
   @Post('otp/verify')
+  @UseGuards(ThrottlerGuard)
   async verifyOtp(@Body() dto: VerifyOtpDto): Promise<OtpVerifyResponse> {
     const where = identifierWhere(dto);
     const valid = await this.auth.verifyOtp(dto, dto.code);

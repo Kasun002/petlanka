@@ -18,6 +18,8 @@ const mock = {
     create: jest.fn(),
     findFirst: jest.fn(),
     update: jest.fn(),
+    updateMany: jest.fn(),
+    count: jest.fn(),
   },
   refreshToken: {
     create: jest.fn(),
