@@ -7,5 +7,9 @@ export const adminLogin = (body: { email: string; password: string }) =>
 export const refreshTokens = (refreshToken: string) =>
   api.post<AuthTokens>('/v1/admin/auth/refresh', { refreshToken }).then((r) => r.data);
 
-export const logout = (refreshToken: string) =>
-  api.post('/v1/admin/auth/logout', { refreshToken });
+// The token is read when the request is sent: if a 401 forces a refresh first, the retry revokes the new one.
+export const logout = () =>
+  api.post('/v1/admin/auth/logout', undefined, {
+    headers: { 'Content-Type': 'application/json' },
+    transformRequest: () => JSON.stringify({ refreshToken: localStorage.getItem('refreshToken') }),
+  });

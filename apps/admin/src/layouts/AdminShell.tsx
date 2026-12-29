@@ -11,9 +11,12 @@ export default function AdminShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const closeSidebar = () => setSidebarOpen(false);
 
-  const handleLogout = () => {
-    const rt = localStorage.getItem('refreshToken');
-    if (rt) logout(rt).catch(() => {});
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch {
+      // Offline or already expired: still sign out on this device.
+    }
     clearAuth();
     navigate('/login', { replace: true });
   };
