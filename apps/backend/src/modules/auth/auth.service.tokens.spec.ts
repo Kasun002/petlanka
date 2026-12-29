@@ -1,9 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UnauthorizedException } from '@nestjs/common';
-import * as bcrypt from 'bcryptjs';
+import { createHash } from 'crypto';
 import { AuthService } from './auth.service';
 import { prismaMock, prismaMockProvider } from '../../test/prisma-mock';
 import { jwtMock, jwtMockProvider } from '../../test/jwt-mock';
+
+const sha = (raw: string): string => createHash('sha256').update(raw).digest('hex');
 
 describe('AuthService tokens', () => {
   let service: AuthService;
@@ -14,6 +16,7 @@ describe('AuthService tokens', () => {
     }).compile();
     service = module.get<AuthService>(AuthService);
     jest.clearAllMocks();
+    jwtMock.verify.mockReturnValue({ use: 'refresh' });
   });
 
   // ─── issueTokens ───────────────────────────────────────────────────────────
@@ -26,7 +29,7 @@ describe('AuthService tokens', () => {
       expect(typeof tokens.refreshToken).toBe('string');
     });
 
-    it('stores a bcrypt hash of the refresh token, not plaintext', async () => {
+    it('stores a SHA-256 hash of the refresh token, not plaintext', async () => {
       jwtMock.sign
         .mockReturnValueOnce('access.token')
         .mockReturnValueOnce('refresh.token');
@@ -34,7 +37,7 @@ describe('AuthService tokens', () => {
       const tokens = await service.issueTokens('user-1', 'client');
       const storedHash: string = prismaMock.refreshToken.create.mock.calls[0][0].data.token;
       expect(storedHash).not.toBe(tokens.refreshToken);
-      expect(await bcrypt.compare(tokens.refreshToken, storedHash)).toBe(true);
+      expect(storedHash).toBe(sha(tokens.refreshToken));
     });
 
     it('sets userId for client tokens', async () => {
@@ -51,6 +54,12 @@ describe('AuthService tokens', () => {
       const data = prismaMock.refreshToken.create.mock.calls[0][0].data;
       expect(data.adminId).toBe('admin-1');
       expect(data.userId).toBeUndefined();
+    });
+
+    it('marks which token is for access and which for refresh', async () => {
+      await service.issueTokens('user-1', 'client');
+      expect(jwtMock.sign.mock.calls[0][0].use).toBe('access');
+      expect(jwtMock.sign.mock.calls[1][0].use).toBe('refresh');
     });
 
     it('includes role in JWT payload for admin tokens', async () => {
@@ -73,7 +82,7 @@ describe('AuthService tokens', () => {
   describe('refreshTokens', () => {
     const makeStoredToken = (overrides: object = {}): object => ({
       id: 'rt-1',
-      token: bcrypt.hashSync('old-token', 10),
+      token: sha('old-token'),
       userId: 'user-1',
       adminId: null,
       expiresAt: new Date(Date.now() + 60_000),
@@ -82,35 +91,62 @@ describe('AuthService tokens', () => {
     });
 
     it('issues new tokens and revokes the old refresh token', async () => {
-      prismaMock.refreshToken.findFirst.mockResolvedValue(makeStoredToken());
-      prismaMock.refreshToken.update.mockResolvedValue({});
+      prismaMock.refreshToken.findUnique.mockResolvedValue(makeStoredToken());
+      prismaMock.refreshToken.updateMany.mockResolvedValue({ count: 1 });
       prismaMock.refreshToken.create.mockResolvedValue({});
 
-      const tokens = await service.refreshTokens('old-token');
+      const tokens = await service.refreshTokens('old-token', 'client');
       expect(typeof tokens.accessToken).toBe('string');
-      expect(prismaMock.refreshToken.update).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { id: 'rt-1' } }),
-      );
+      expect(prismaMock.refreshToken.findUnique).toHaveBeenCalledWith({
+        where: { token: sha('old-token'), revokedAt: null, expiresAt: { gt: expect.any(Date) } },
+      });
+      expect(prismaMock.refreshToken.updateMany).toHaveBeenCalledWith({
+        where: { id: 'rt-1', revokedAt: null },
+        data: { revokedAt: expect.any(Date) },
+      });
     });
 
-    // DB WHERE filters expired/revoked tokens — findFirst returns null for those cases
+    // DB WHERE filters expired/revoked tokens — findUnique returns null for those cases
     it('throws UnauthorizedException when DB returns no active token (expired/revoked/missing)', async () => {
-      prismaMock.refreshToken.findFirst.mockResolvedValue(null);
-      await expect(service.refreshTokens('any-token')).rejects.toThrow(UnauthorizedException);
+      prismaMock.refreshToken.findUnique.mockResolvedValue(null);
+      await expect(service.refreshTokens('any-token', 'client')).rejects.toThrow(UnauthorizedException);
     });
 
-    it('throws UnauthorizedException when token hash does not match', async () => {
-      prismaMock.refreshToken.findFirst.mockResolvedValue(makeStoredToken());
-      await expect(service.refreshTokens('wrong-token')).rejects.toThrow(UnauthorizedException);
+    it.each(['client', 'admin'] as const)('rejects a %s access token', async (side) => {
+      jwtMock.verify.mockReturnValue({ use: 'access' });
+      await expect(service.refreshTokens('old-token', side)).rejects.toThrow(UnauthorizedException);
+      expect(prismaMock.refreshToken.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects a token that fails signature verification', async () => {
+      jwtMock.verify.mockImplementationOnce(() => {
+        throw new Error('invalid signature');
+      });
+      await expect(service.refreshTokens('forged', 'client')).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('issues nothing when a parallel call revoked the token first', async () => {
+      prismaMock.refreshToken.findUnique.mockResolvedValue(makeStoredToken());
+      prismaMock.refreshToken.updateMany.mockResolvedValue({ count: 0 });
+      await expect(service.refreshTokens('old-token', 'client')).rejects.toThrow(UnauthorizedException);
+      expect(prismaMock.refreshToken.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects an admin refresh token on the client side', async () => {
+      prismaMock.refreshToken.findUnique.mockResolvedValue(
+        makeStoredToken({ userId: null, adminId: 'admin-1' }),
+      );
+      await expect(service.refreshTokens('old-token', 'client')).rejects.toThrow(UnauthorizedException);
+      expect(prismaMock.refreshToken.updateMany).not.toHaveBeenCalled();
     });
 
     it('issues tokens as admin type when record has adminId', async () => {
-      prismaMock.refreshToken.findFirst.mockResolvedValue(
+      prismaMock.refreshToken.findUnique.mockResolvedValue(
         makeStoredToken({ userId: null, adminId: 'admin-1' }),
       );
-      prismaMock.refreshToken.update.mockResolvedValue({});
+      prismaMock.refreshToken.updateMany.mockResolvedValue({ count: 1 });
       prismaMock.refreshToken.create.mockResolvedValue({});
-      const tokens = await service.refreshTokens('old-token');
+      const tokens = await service.refreshTokens('old-token', 'admin');
       expect(typeof tokens.accessToken).toBe('string');
       const payload = jwtMock.sign.mock.calls[0][0];
       expect(payload.type).toBe('admin');
@@ -121,24 +157,13 @@ describe('AuthService tokens', () => {
   // ─── revokeRefreshToken ────────────────────────────────────────────────────
 
   describe('revokeRefreshToken', () => {
-    it('sets revokedAt on the matching token record', async () => {
-      prismaMock.refreshToken.findFirst.mockResolvedValue({
-        id: 'rt-1',
-        token: bcrypt.hashSync('my-token', 10),
-      });
-      prismaMock.refreshToken.update.mockResolvedValue({});
+    it('revokes exactly the presented token', async () => {
+      prismaMock.refreshToken.updateMany.mockResolvedValue({ count: 1 });
       await service.revokeRefreshToken('my-token');
-      expect(prismaMock.refreshToken.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { id: 'rt-1' },
-          data: expect.objectContaining({ revokedAt: expect.any(Date) }),
-        }),
-      );
-    });
-
-    it('resolves silently when token is not found', async () => {
-      prismaMock.refreshToken.findFirst.mockResolvedValue(null);
-      await expect(service.revokeRefreshToken('ghost-token')).resolves.toBeUndefined();
+      expect(prismaMock.refreshToken.updateMany).toHaveBeenCalledWith({
+        where: { token: sha('my-token'), revokedAt: null },
+        data: { revokedAt: expect.any(Date) },
+      });
     });
   });
 });

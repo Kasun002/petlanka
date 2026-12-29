@@ -2,6 +2,7 @@
 // Only add types here that are genuinely shared (e.g. API response shapes).
 
 export * from './auth';
+export * from './client';
 export * from './validation';
 
 // Static Sri Lanka address reference data — used by client AddressFields and backend address validation.

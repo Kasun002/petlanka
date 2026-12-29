@@ -1,12 +1,12 @@
-import { IsEmail, IsMobilePhone, IsOptional, Matches } from 'class-validator';
+import { IsEmail, IsMobilePhone, IsOptional, Matches, ValidateIf } from 'class-validator';
 import { NIC_REGEX, NIC_REGEX_MESSAGE } from '@petlanka/types';
 
 export class RequestOtpDto {
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsEmail()
   email?: string;
 
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsMobilePhone()
   phone?: string;
 

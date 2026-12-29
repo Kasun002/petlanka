@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, VersioningType } from '@nestjs/common';
+import { VersioningType } from '@nestjs/common';
 import { AppModule } from './app.module';
+import { validationPipe } from './validation-pipe';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
@@ -14,7 +15,7 @@ async function bootstrap(): Promise<void> {
   });
 
   // DTO validation
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  app.useGlobalPipes(validationPipe());
 
   // CORS — allow local FE dev servers; set CORS_ORIGINS to real domains in production
   const corsOrigins = (process.env['CORS_ORIGINS'] ?? '').split(',').filter(Boolean);

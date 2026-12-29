@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { BadRequestException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { AuthService } from './auth.service';
 import { prismaMock, prismaMockProvider } from '../../test/prisma-mock';
@@ -101,6 +102,19 @@ describe('AuthService OTP and admin credentials', () => {
       prismaMock.otpCode.update.mockResolvedValue({});
       const result = await service.verifyOtp({ email: 'user@petlanka.lk' }, '123456');
       expect(result).toBe(true);
+    });
+  });
+
+  describe('verifyOtp without a single identifier', () => {
+    it.each([
+      {},
+      { phone: '' },
+      { email: null as unknown as string },
+      { phone: undefined, email: undefined },
+      { phone: '+94771234567', email: 'a@petlanka.lk' },
+    ])('rejects %p without querying', async (identifier) => {
+      await expect(service.verifyOtp(identifier, '123456')).rejects.toThrow(BadRequestException);
+      expect(prismaMock.otpCode.findFirst).not.toHaveBeenCalled();
     });
   });
 

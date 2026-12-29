@@ -1,8 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ExecutionContext, INestApplication, ValidationPipe, VersioningType } from '@nestjs/common';
+import { ExecutionContext, INestApplication, VersioningType } from '@nestjs/common';
 import { ClientAuthController } from '../modules/client/auth/client-auth.controller';
 import { AuthService } from '../modules/auth/auth.service';
 import { JwtGuard } from '../modules/auth/guards/jwt.guard';
+import { UsersService } from '../modules/users/users.service';
+import { validationPipe } from '../validation-pipe';
 import { prismaMockProvider } from './prisma-mock';
 
 export const authMock = {
@@ -24,7 +26,7 @@ export const mockJwtGuard = {
 export async function createClientAuthApp(): Promise<INestApplication> {
   const module: TestingModule = await Test.createTestingModule({
     controllers: [ClientAuthController],
-    providers: [{ provide: AuthService, useValue: authMock }, prismaMockProvider],
+    providers: [{ provide: AuthService, useValue: authMock }, prismaMockProvider, UsersService],
   })
     .overrideGuard(JwtGuard)
     .useValue(mockJwtGuard)
@@ -32,7 +34,7 @@ export async function createClientAuthApp(): Promise<INestApplication> {
 
   const app = module.createNestApplication();
   app.enableVersioning({ type: VersioningType.URI });
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  app.useGlobalPipes(validationPipe());
   await app.init();
   return app;
 }

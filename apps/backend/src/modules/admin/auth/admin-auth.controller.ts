@@ -37,7 +37,7 @@ export class AdminAuthController {
 
   @Post('refresh')
   async refresh(@Body() dto: RefreshTokenDto): Promise<AuthTokens> {
-    return this.auth.refreshTokens(dto.refreshToken);
+    return this.auth.refreshTokens(dto.refreshToken, 'admin');
   }
 
   @Post('logout')

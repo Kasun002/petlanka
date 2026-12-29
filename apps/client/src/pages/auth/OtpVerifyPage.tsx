@@ -51,7 +51,10 @@ export default function OtpVerifyPage() {
       flushSync(() => {
         setAuth({ id: '', type: 'client' }, { accessToken: res.accessToken, refreshToken: res.refreshToken });
       });
-      navigate(res.isNewUser ? '/register' : '/home', { replace: true });
+      navigate(res.isNewUser ? '/register' : '/home', {
+        replace: true,
+        state: res.isNewUser ? routeState : null,
+      });
     } catch {
       setApiError(t('otp.invalidCode'));
     }
@@ -92,7 +95,13 @@ export default function OtpVerifyPage() {
                 minLength: { value: 6, message: t('otp.allDigits') },
               }}
               render={({ field }) => (
-                <OtpInput value={field.value} onChange={field.onChange} />
+                <OtpInput
+                  value={field.value}
+                  onChange={(v) => {
+                    setApiError('');
+                    field.onChange(v);
+                  }}
+                />
               )}
             />
           </FormField>

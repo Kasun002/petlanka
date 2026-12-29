@@ -24,5 +24,11 @@
     "INFO_REQUIRED": "Info Required",
     "APPROVED": "Approved",
     "REJECTED": "Rejected"
-  }
+  },
+  "nicShort": "NIC {{nic}}",
+  "account": "Account",
+  "myPets": "My pets & licences",
+  "loading": "Loading…",
+  "loadFailed": "Could not load your profile.",
+  "saveFailed": "Could not save your changes. Please try again."
 }
