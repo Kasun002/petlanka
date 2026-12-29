@@ -8,6 +8,8 @@ import { AuthModule } from '../auth/auth.module';
 import { UsersModule } from '../users/users.module';
 import { PetsModule } from '../pets/pets.module';
 import { ClientPetsController } from './pets/client-pets.controller';
+import { ApplicationsModule } from '../applications/applications.module';
+import { ClientApplicationsController } from './applications/client-applications.controller';
 
 @Module({
   imports: [
@@ -15,6 +17,7 @@ import { ClientPetsController } from './pets/client-pets.controller';
     AuthModule,
     UsersModule,
     PetsModule,
+    ApplicationsModule,
     // ponytail: in-memory and keyed on req.ip. Needs shared storage for several instances,
     // and `trust proxy` behind a reverse proxy.
     ThrottlerModule.forRootAsync({
@@ -24,6 +27,11 @@ import { ClientPetsController } from './pets/client-pets.controller';
       ],
     }),
   ],
-  controllers: [ClientAuthController, ClientMeController, ClientPetsController],
+  controllers: [
+    ClientAuthController,
+    ClientMeController,
+    ClientPetsController,
+    ClientApplicationsController,
+  ],
 })
 export class ClientModule {}
