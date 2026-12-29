@@ -1,54 +1,123 @@
 {
-  "title": "Register a Pet",
+  "back": "Back",
+  "stepOf": "Step {{step}} of 3 · {{name}}",
   "steps": {
-    "petInfo": "Pet Info",
-    "documents": "Documents",
-    "review": "Review"
+    "1": {
+      "title": "New licence application",
+      "name": "Pet details"
+    },
+    "2": {
+      "title": "Fee & payment",
+      "name": "Documents & fee"
+    }
   },
-  "petInfo": {
-    "heading": "Pet Information",
-    "name": "Pet Name",
-    "nameRequired": "Pet name is required",
-    "species": "Species",
-    "speciesRequired": "Please select a species",
+  "amount": "Rs. {{amount}}",
+  "species": {
+    "Dog": "Dog",
+    "Cat": "Cat",
+    "Bird": "Bird",
+    "Rabbit": "Rabbit",
+    "Other": "Other"
+  },
+  "pet": {
+    "type": "Pet type",
+    "name": "Pet's name",
     "breed": "Breed",
-    "breedRequired": "Breed is required",
-    "dob": "Date of Birth",
-    "dobRequired": "Date of birth is required",
-    "microchip": "Microchip ID (optional)",
-    "next": "Next"
+    "colour": "Colour",
+    "sex": "Sex",
+    "selectSex": "Select",
+    "male": "Male",
+    "female": "Female",
+    "dob": "Date of birth",
+    "microchip": "Microchip number",
+    "microchipInvalid": "Use 8 to 30 letters, numbers or hyphens",
+    "futureDob": "Date of birth cannot be in the future",
+    "sterilisation": "Sterilisation status",
+    "sterilised": "Sterilised",
+    "notSterilised": "Not sterilised",
+    "sterilisedHint": "Sterilised pets qualify for a lower annual fee.",
+    "continueMobile": "Continue to documents & fee",
+    "continueWeb": "Continue →",
+    "required": {
+      "name": "Enter the pet's name",
+      "breed": "Enter the breed",
+      "colour": "Enter the colour",
+      "sex": "Select the sex",
+      "dob": "Enter the date of birth",
+      "microchip": "Enter the microchip number"
+    }
+  },
+  "photo": {
+    "add": "Add a photo of {{name}}",
+    "addUnnamed": "Add a photo of your pet",
+    "hint": "Optional — JPG or PNG, up to 4MB",
+    "remove": "Remove photo"
+  },
+  "keptAt": {
+    "label": "Kept at:",
+    "text": "same address as your profile — {{address}}."
+  },
+  "next": {
+    "title": "What's next",
+    "text": "Documents & fee, then payment. Most applications are reviewed within 2–3 working days."
+  },
+  "licence": {
+    "title": "Licence type",
+    "ONE_YEAR": "1 year",
+    "THREE_YEAR": "3 years",
+    "save": "Save 10%"
   },
   "documents": {
-    "heading": "Required Documents",
-    "subtitle": "Please prepare the following documents. You will submit them at the municipal office.",
-    "items": [
-      "Recent photo of the pet (clear, full body)",
-      "Vaccination certificate (within 12 months)",
-      "Previous licence (if renewal)",
-      "Owner NIC photocopy"
-    ],
-    "note": "Document upload will be available in a future update.",
-    "back": "Back",
-    "next": "Continue to Review"
+    "title": "Documents uploaded",
+    "hint": "Vaccination record: JPG, PNG or PDF. Up to 4MB each.",
+    "vaccination": "Vaccination record",
+    "photo": "Photo of {{name}}",
+    "uploaded": "Uploaded",
+    "choose": "Choose file",
+    "change": "Change",
+    "vaccinationRequired": "Add the vaccination record to continue"
   },
-  "review": {
-    "heading": "Review & Submit",
-    "petDetails": "Pet Details",
-    "name": "Name",
-    "species": "Species",
-    "breed": "Breed",
-    "dob": "Date of Birth",
-    "microchip": "Microchip ID",
-    "none": "Not provided",
-    "back": "Back",
-    "submit": "Submit Application",
-    "submitting": "Submitting..."
+  "files": {
+    "type": "This file type is not allowed",
+    "size": "The file is larger than 4MB",
+    "empty": "The file is empty"
+  },
+  "payment": {
+    "title": "Pay with",
+    "CARD": "Debit / credit card",
+    "MOBILE_WALLET": "Mobile wallet (eZ Cash / mCash)",
+    "BANK_TRANSFER": "Bank transfer / branch payment"
+  },
+  "summary": {
+    "title": "Order summary",
+    "pet": "Pet",
+    "discount": "Online discount",
+    "totalToday": "Total due today",
+    "total": "Total due",
+    "pay": "Pay & submit application",
+    "submitting": "Submitting...",
+    "uploading": "Uploading… {{percent}}%"
   },
   "success": {
-    "heading": "Application Submitted!",
-    "subtitle": "Your application has been received. You will be notified when it is reviewed.",
-    "backHome": "Back to Home",
-    "viewStatus": "View Status"
+    "heading": "Application submitted!",
+    "paid": "We've received your payment.",
+    "review": "Your licence will be reviewed and issued within 2–3 working days.",
+    "number": "Application no.",
+    "pet": "Pet",
+    "amount": "Amount paid",
+    "status": "Status",
+    "mock": "Test payment: no money was taken.",
+    "backHome": "Back to home"
   },
-  "selectSpecies": "Select species"
+  "errors": {
+    "microchip": "This microchip number is already registered.",
+    "tooLarge": "A file is larger than 4MB.",
+    "tooMany": "Too many attempts. Please try again later.",
+    "unavailable": "Online payment is not available yet.",
+    "profile": "Complete your profile before applying.",
+    "rejected": "Please check the details and files, then try again.",
+    "fileContent": "A file is not a real JPG, PNG or PDF (the photo must be JPG or PNG). Choose another file.",
+    "network": "Could not reach the server. Check your connection and try again. Trying again will not submit twice.",
+    "generic": "Something went wrong. Please try again."
+  }
 }

@@ -7,7 +7,8 @@
     "APPROVED": "අනුමත",
     "REJECTED": "ප්‍රතික්ෂේප",
     "REVIEW": "සමාලෝචනය යටතේ",
-    "INACTIVE": "අක්‍රිය"
+    "INACTIVE": "අක්‍රිය",
+    "INFO_REQUIRED": "තොරතුරු අවශ්‍යයි"
   },
   "validation": {
     "required": "මෙම ක්ෂේත්‍රය අවශ්‍යයි",

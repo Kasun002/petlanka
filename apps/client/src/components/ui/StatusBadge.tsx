@@ -5,6 +5,10 @@ const BADGE_STYLES: Record<string, { bg: string; color: string }> = {
   EXPIRES: { bg: '#FCF0DA', color: '#B4740C' },
   PENDING: { bg: '#FCF0DA', color: '#B4740C' },
   EXPIRED: { bg: '#FBE9E7', color: '#C0362C' },
+  REVIEW:  { bg: '#FCF0DA', color: '#B4740C' },
+  INFO_REQUIRED: { bg: '#FBE9E7', color: '#C0362C' },
+  APPROVED: { bg: '#E5F5EC', color: '#1E8A5F' },
+  REJECTED: { bg: '#FBE9E7', color: '#C0362C' },
 };
 
 interface Props {

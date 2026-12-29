@@ -6,7 +6,6 @@
   "licenceNumber": "Licence number",
   "issued": "Issued",
   "expires": "Expires",
-  "renew": "Renew Licence",
   "applyNew": "Add pet",
   "applicationHistory": "Application History",
   "dob": "Date of Birth",
@@ -54,5 +53,7 @@
     "EXPIRES": "Licence expiring soon",
     "EXPIRED": "Licence expired",
     "PENDING": "Licence pending"
-  }
+  },
+  "noApplications": "No applications yet.",
+  "historyError": "Could not load your applications. Please try again."
 }
