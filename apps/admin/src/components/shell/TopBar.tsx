@@ -2,6 +2,8 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageButtons from './LanguageButtons';
 import NotificationBell from './NotificationBell';
+import { useAuth } from '../../context/AuthContext';
+import { initials as toInitials } from '../../utils/initials';
 
 const PAGE_TITLE_KEYS: Record<string, string> = {
   '/': 'nav.dashboard',
@@ -27,6 +29,7 @@ interface Props {
 export default function TopBar({ onOpenMenu }: Readonly<Props>) {
   const location = useLocation();
   const { t } = useTranslation('shell');
+  const role = useAuth().user?.role;
 
   const pageTitleKey =
     PAGE_TITLE_KEYS[location.pathname] ??
@@ -36,7 +39,7 @@ export default function TopBar({ onOpenMenu }: Readonly<Props>) {
 
   // ponytail: display name stored at login; replace with user context when /me exists
   const displayName = localStorage.getItem('adminDisplayName') ?? 'Admin';
-  const initials = displayName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const initials = toInitials(displayName);
 
   return (
     <header className="h-[60px] lg:h-[68px] flex-shrink-0 bg-white border-b border-black/[0.08] flex items-center gap-3 px-4 lg:px-8">
@@ -81,10 +84,12 @@ export default function TopBar({ onOpenMenu }: Readonly<Props>) {
             {initials}
           </div>
           <div className="hidden lg:block leading-tight">
-            <p className="text-[13px] font-bold">{displayName}</p>
-            <span className="text-[9.5px] font-bold tracking-wide px-1.5 py-px rounded-[5px] bg-[#E3F2ED] text-primary-dark uppercase">
-              Admin
-            </span>
+            <p className="text-[13px] font-bold max-w-[180px] truncate">{displayName}</p>
+            {role && (
+              <span className="text-[9.5px] font-bold tracking-wide px-1.5 py-px rounded-[5px] bg-[#E3F2ED] text-primary-dark uppercase">
+                {t(`users:roles.${role}`)}
+              </span>
+            )}
           </div>
         </div>
       </div>

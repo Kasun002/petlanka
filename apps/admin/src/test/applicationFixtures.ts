@@ -21,7 +21,7 @@ const sample = (seq: number, petName: string, fullName: string): AdminApplicatio
   licenceType: 'ONE_YEAR', fee: 2500, paymentMethod: 'CARD', mockPayment: true,
   paidAt: at, submittedAt: at, updatedAt: at,
   documents: [{ id: 'd1', kind: 'VACCINATION', mimeType: 'application/pdf', size: 1024, infoRequestId: null }],
-  decidedAt: null, rejectionReason: null, infoRequests: [], decidedBy: null, reviewNotes: null,
+  decidedAt: null, rejectionReason: null, infoRequests: [], decidedBy: null, assignee: null, reviewNotes: null,
 });
 
 export const applications = [sample(2, 'Milo', 'M. Fernando'), sample(1, 'Coco', 'S. Jayawardena')];
@@ -31,6 +31,7 @@ export const applicationList: AdminApplicationList = {
     id: a.id, number: a.number, status: a.status, applicantName: a.applicant.fullName,
     pet: { id: a.pet.id, name: a.pet.name, species: a.pet.species },
     district: a.pet.district, licenceType: a.licenceType, submittedAt: a.submittedAt,
+    assignee: a.assignee,
   })),
   total: 2, page: 1, limit: 10,
   counts: {

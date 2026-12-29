@@ -1,8 +1,9 @@
+import { ASSIGN_ROLES, MANAGE_USERS_ROLES, type RoleName } from '@petlanka/types';
 import dashboardData from '../../data/dashboard.json';
 
 const { navBadges } = dashboardData;
 
-export type NavItem = { to: string; labelKey: string; badge?: number; icon: React.ReactNode };
+export type NavItem = { to: string; labelKey: string; badge?: number; badgeClass?: string; roles?: readonly RoleName[]; icon: React.ReactNode };
 export type NavGroup = { headingKey?: string; items: NavItem[] };
 
 // All nav SVGs use viewBox="0 0 24 24" — coordinates are in 24-unit space
@@ -59,7 +60,7 @@ export const NAV_GROUPS: NavGroup[] = [
     headingKey: 'nav.operations',
     items: [
       {
-        to: '/assign', labelKey: 'nav.assignRequests', badge: navBadges.assignRequests,
+        to: '/assign', labelKey: 'nav.assignRequests', roles: ASSIGN_ROLES, badgeClass: 'bg-[#2461C7]',
         icon: (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="block flex-shrink-0">
             <rect x="5" y="4" width="14" height="17" rx="2" />
@@ -74,7 +75,7 @@ export const NAV_GROUPS: NavGroup[] = [
     headingKey: 'nav.administration',
     items: [
       {
-        to: '/users', labelKey: 'nav.usersRoles',
+        to: '/users', labelKey: 'nav.usersRoles', roles: MANAGE_USERS_ROLES,
         icon: (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="block flex-shrink-0">
             <circle cx="9" cy="7" r="3.5" /><path d="M2 21c1-4 3.5-6 7-6s6 2 7 6" />

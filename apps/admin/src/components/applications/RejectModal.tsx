@@ -19,7 +19,7 @@ export default function RejectModal({ busy, onReject, onClose }: Readonly<Props>
         <label className="block text-[12.5px] font-semibold">
           {t('reject.reason')}
           <textarea
-            autoFocus
+            data-autofocus
             rows={4}
             maxLength={REVIEW_LIMITS.reason}
             aria-invalid={!!formState.errors.reason}

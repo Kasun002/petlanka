@@ -15,7 +15,7 @@ export default function ApproveModal({ busy, petName, onApprove, onClose }: Read
     <Modal title={t('approve.title')} onClose={onClose}>
       <p className="text-[13px] [overflow-wrap:anywhere]">{t('approve.text', { pet: petName })}</p>
       <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <button type="button" autoFocus onClick={onClose} className="h-10 px-4 rounded-xl text-[13px] font-semibold">
+        <button type="button" data-autofocus onClick={onClose} className="h-10 px-4 rounded-xl text-[13px] font-semibold">
           {t('cancel')}
         </button>
         <button

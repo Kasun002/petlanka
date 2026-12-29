@@ -130,7 +130,7 @@
     "send": "Send request to applicant"
   },
   "errors": {
-    "gone": "This application no longer exists.",
+    "gone": "This application is no longer available. It may have been reassigned.",
     "invalid": "The server did not accept this. Check the text and try again.",
     "conflict": "This application has changed. Reload it.",
     "generic": "Something went wrong. Please try again."

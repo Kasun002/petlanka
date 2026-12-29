@@ -1,69 +1,64 @@
 import { useTranslation } from 'react-i18next';
-import type { AdminUser } from '../../types/user';
+import type { AdminAccount } from '@petlanka/types';
 import StatusBadge from '../ui/StatusBadge';
+import LastActive from './LastActive';
+import RoleChip from './RoleChip';
 
 interface Props {
-  rows: AdminUser[];
-  onEdit: (user: AdminUser) => void;
-  onToggleStatus: (user: AdminUser) => void;
+  rows: AdminAccount[];
+  /** The signed-in account, which cannot deactivate itself. */
+  selfId: string | undefined;
+  busy: boolean;
+  onEdit: (user: AdminAccount) => void;
+  onToggle: (user: AdminAccount) => void;
 }
 
-const th = 'px-4 py-3 font-semibold text-left';
-const td = 'px-4 py-3.5';
+const COLUMNS = ['name', 'email', 'role', 'district', 'status', 'lastActive'];
+// Below xl (where the table does not fit) every row is a card, each value labelled by `data-label`.
+const td = 'px-4 py-1 xl:py-3.5 max-xl:block max-xl:min-w-0';
+const labelled = `${td} max-xl:before:block max-xl:before:text-[11px] max-xl:before:font-bold max-xl:before:text-muted max-xl:before:content-[attr(data-label)]`;
+const wide = `${td} max-xl:col-span-2 [overflow-wrap:anywhere]`;
 
-const ROLE_STYLES: Record<string, string> = {
-  SUPER_ADMIN: 'bg-[#EAF2FB] text-[#2461C7]',
-  ADMIN:       'bg-[#E3F2ED] text-primary',
-  OFFICER:     'bg-surface text-muted',
-};
-
-export default function UsersTable({ rows, onEdit, onToggleStatus }: Readonly<Props>) {
+export default function UsersTable({ rows, selfId, busy, onEdit, onToggle }: Readonly<Props>) {
   const { t } = useTranslation('users');
 
-  const formatDate = (iso: string) =>
-    new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-[13px]">
-        <thead>
-          <tr className="text-[11.5px] font-semibold text-muted border-b border-black/[0.06]">
-            <th className={th}>{t('table.name')}</th>
-            <th className={th}>{t('table.email')}</th>
-            <th className={th}>{t('table.role')}</th>
-            <th className={th}>{t('table.district')}</th>
-            <th className={th}>{t('table.lastLogin')}</th>
-            <th className={th}>{t('table.status')}</th>
-            <th className={th} />
+    <div className="xl:overflow-x-auto">
+      <table className="w-full border-collapse text-[13px] max-xl:block">
+        <thead className="max-xl:sr-only">
+          <tr className="text-[11.5px] font-bold uppercase text-muted border-b border-black/[0.06]">
+            {COLUMNS.map((c) => <th key={c} className="px-4 py-3 text-left">{t(`table.${c}`)}</th>)}
+            <th />
           </tr>
         </thead>
-        <tbody>
-          {rows.map((user, i) => (
-            <tr
-              key={user.id}
-              className={`${i < rows.length - 1 ? 'border-b border-black/[0.04]' : ''} hover:bg-surface/50 transition-colors`}
-            >
-              <td className={`${td} font-semibold text-gray-900`}>{user.name}</td>
-              <td className={`${td} text-gray-600 text-[12.5px]`}>{user.email}</td>
-              <td className={td}>
-                <span className={`inline-block text-[10.5px] font-bold px-2 py-0.5 rounded-[6px] ${ROLE_STYLES[user.role]}`}>
-                  {t(`roles.${user.role}`)}
-                </span>
+        <tbody className="max-xl:block">
+          {rows.map((user) => (
+            <tr key={user.id} className="border-b border-black/[0.04] last:border-0 hover:bg-surface/50 max-xl:grid max-xl:grid-cols-2 max-xl:py-3">
+              <td className={`${wide} font-semibold text-gray-900`}>
+                <span className="block xl:min-w-[140px] xl:max-w-[220px]">{user.firstName} {user.lastName}</span>
               </td>
-              <td className={`${td} text-gray-600`}>{user.district}</td>
-              <td className={`${td} text-gray-500 text-[12px]`}>{formatDate(user.lastLogin)}</td>
-              <td className={td}><StatusBadge status={user.status} /></td>
-              <td className={td}>
-                <div className="flex items-center gap-3">
-                  <button onClick={() => onEdit(user)} className="text-[12px] text-primary font-semibold hover:underline">
+              <td className={`${wide} text-gray-600`}>
+                <span className="block xl:min-w-[150px] xl:max-w-[220px]">{user.email}</span>
+              </td>
+              <td className={labelled} data-label={t('table.role')}><RoleChip role={user.role} /></td>
+              <td className={`${labelled} text-gray-600`} data-label={t('table.district')}>{user.district ?? '—'}</td>
+              <td className={labelled} data-label={t('table.status')}><StatusBadge status={user.isActive ? 'ACTIVE' : 'INACTIVE'} /></td>
+              <td className={`${labelled} text-muted text-[12px]`} data-label={t('table.lastActive')}><LastActive at={user.lastActiveAt} /></td>
+              <td className={`${td} max-xl:col-span-2`}>
+                <div className="flex flex-wrap items-center gap-x-4 xl:flex-col xl:items-start xl:gap-1">
+                  <button type="button" onClick={() => onEdit(user)} className="py-1 text-[12px] text-primary font-semibold hover:underline">
                     {t('actions.edit')}
                   </button>
-                  <button
-                    onClick={() => onToggleStatus(user)}
-                    className={`text-[12px] font-semibold hover:underline ${user.status === 'ACTIVE' ? 'text-[#C0362C]' : 'text-[#1E8A5F]'}`}
-                  >
-                    {user.status === 'ACTIVE' ? t('actions.deactivate') : t('actions.activate')}
-                  </button>
+                  {user.id !== selfId && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onToggle(user)}
+                      className={`py-1 text-[12px] text-left font-semibold hover:underline disabled:opacity-40 ${user.isActive ? 'text-[#C0362C]' : 'text-[#1E8A5F]'}`}
+                    >
+                      {t(user.isActive ? 'actions.deactivate' : 'actions.reactivate')}
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>

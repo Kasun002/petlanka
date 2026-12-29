@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { REVIEW_LIMITS, type AdminApplication } from '@petlanka/types';
 import { saveReviewNotes } from '../../services/api/applications';
+import { actionErrorKey } from '../../services/api/errors';
 import Card from '../ui/Card';
 
 interface Props {
@@ -15,15 +16,15 @@ export default function ReviewNotes({ application, onSaved }: Readonly<Props>) {
   const { register, handleSubmit, formState } = useForm({
     defaultValues: { notes: application.reviewNotes ?? '' },
   });
-  const [outcome, setOutcome] = useState<'saved' | 'failed' | null>(null);
+  const [outcome, setOutcome] = useState<'saved' | ReturnType<typeof actionErrorKey> | null>(null);
 
   const save = handleSubmit(async ({ notes }) => {
     setOutcome(null);
     try {
       onSaved(await saveReviewNotes(application.id, { notes: notes.trim() }));
       setOutcome('saved');
-    } catch {
-      setOutcome('failed');
+    } catch (error) {
+      setOutcome(actionErrorKey(error));
     }
   });
 
@@ -48,7 +49,7 @@ export default function ReviewNotes({ application, onSaved }: Readonly<Props>) {
           {t('notes.save')}
         </button>
         {outcome === 'saved' && <p role="status" className="mt-2 text-[12.5px] text-[#1E8A5F]">{t('notes.saved')}</p>}
-        {outcome === 'failed' && <p role="alert" className="mt-2 text-[12.5px] text-[#C0362C]">{t('errors.generic')}</p>}
+        {outcome && outcome !== 'saved' && <p role="alert" className="mt-2 text-[12.5px] text-[#C0362C]">{t(`errors.${outcome}`)}</p>}
       </form>
     </Card>
   );

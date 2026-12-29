@@ -5,10 +5,10 @@ interface Props extends React.SelectHTMLAttributes<HTMLSelectElement> {
 // Default className is h-9; pass className="h-10 w-full" for form contexts
 export default function SelectInput({ className = 'h-9', children, ...props }: Readonly<Props>) {
   return (
-    <div className="relative inline-block">
+    <div className="relative inline-block max-w-full">
       <select
         {...props}
-        className={`rounded-[9px] border border-black/[0.12] pl-3 pr-8 text-[13px] bg-white appearance-none focus:outline-none focus:border-primary ${className}`}
+        className={`max-w-full rounded-[9px] border border-black/[0.12] pl-3 pr-8 text-[13px] bg-white appearance-none focus:outline-none focus:border-primary ${className}`}
       >
         {children}
       </select>
