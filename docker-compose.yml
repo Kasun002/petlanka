@@ -1,3 +1,16 @@
+name: petlanka-local
+
+x-dev: &dev
+  image: petlanka-local-dev
+  pull_policy: never
+  init: true
+
+x-healthcheck: &healthcheck
+  interval: 5s
+  timeout: 5s
+  retries: 12
+  start_period: 30s
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -38,6 +51,65 @@ services:
       - "5050:80"
     depends_on:
       - postgres
+
+  backend:
+    <<: *dev
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    working_dir: /app/apps/backend
+    command: sh -c "pnpm db:generate && pnpm db:migrate:deploy && pnpm db:seed && pnpm dev"
+    env_file: apps/backend/.env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/petlanka_dev
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./apps/backend/src:/app/apps/backend/src
+      - ./apps/backend/prisma:/app/apps/backend/prisma
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/client/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+
+  client:
+    <<: *dev
+    working_dir: /app/apps/client
+    command: pnpm dev --host
+    env_file: apps/client/.env.example
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./apps/client/src:/app/apps/client/src
+      - ./packages/types/src:/app/packages/types/src
+      - ./packages/i18n/src:/app/packages/i18n/src
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+
+  admin:
+    <<: *dev
+    working_dir: /app/apps/admin
+    command: pnpm dev --host
+    env_file: apps/admin/.env.example
+    ports:
+      - "127.0.0.1:5174:5174"
+    volumes:
+      - ./apps/admin/src:/app/apps/admin/src
+      - ./packages/types/src:/app/packages/types/src
+      - ./packages/i18n/src:/app/packages/i18n/src
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5174').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 
 volumes:
   postgres_data:

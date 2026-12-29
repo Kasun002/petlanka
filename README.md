@@ -58,63 +58,34 @@ The repository is structured to accommodate an `apps/ai-service/` directory with
 
 ## Development setup
 
-### Prerequisites
+Docker is the only requirement:
 
-- Node.js 22+ (see `.nvmrc`)
-- pnpm 10+: `npm i -g pnpm`
-- Docker (for PostgreSQL)
+```bash
+docker compose up -d --wait
+```
 
-### 1. Install dependencies
+This starts PostgreSQL, backend (http://localhost:3000), client (http://localhost:5173) and
+admin (http://localhost:5174), applies migrations and seeds `admin@petlanka.lk` / `changeme123!`.
+Values come from the `apps/*/.env.example` files. Client OTP codes appear in
+`docker compose logs backend`. Changes under `src/` (and `apps/backend/prisma/`) reload
+automatically; after dependency or config changes run `docker compose up -d --build --wait`.
+Stop with `docker compose down`.
+
+### Running on the host instead
+
+Needs Node.js 22+ (see `.nvmrc`) and pnpm 10+.
 
 ```bash
 pnpm install
-```
-
-### 2. Configure environment
-
-```bash
 cp apps/backend/.env.example apps/backend/.env
 cp apps/client/.env.example  apps/client/.env
 cp apps/admin/.env.example   apps/admin/.env
-# Defaults work out of the box for local dev — edit DATABASE_URL if your Postgres differs
-```
-
-### 3. Start PostgreSQL
-
-```bash
-docker compose up -d postgres
-```
-
-### 4. Run database migrations + generate client
-
-```bash
-pnpm --filter @petlanka/backend db:migrate    # prisma migrate dev
-# Prisma 7 generates the client automatically after migrate
-```
-
-### 5. Seed the database
-
-```bash
+docker compose up -d --wait postgres
+pnpm --filter "./packages/*" build
+pnpm --filter @petlanka/backend db:generate
+pnpm --filter @petlanka/backend db:migrate:deploy
 pnpm --filter @petlanka/backend db:seed
-# Creates one SUPER_ADMIN: admin@petlanka.lk / changeme123!
-```
-
----
-
-## Running applications
-
-Start all apps in development mode:
-
-```bash
 pnpm dev
-```
-
-Or start individually:
-
-```bash
-pnpm --filter @petlanka/backend dev    # http://localhost:3000
-pnpm --filter @petlanka/client dev     # http://localhost:5173
-pnpm --filter @petlanka/admin dev      # http://localhost:5174
 ```
 
 ---

@@ -16,6 +16,12 @@ export default defineConfig({
   },
   webServer: [
     {
+      command: 'pnpm --filter @petlanka/backend dev',
+      url: `${backendUrl}/api/v1/client/health`,
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+    {
       command: 'pnpm --filter @petlanka/client dev',
       url: clientUrl,
       reuseExistingServer: true,

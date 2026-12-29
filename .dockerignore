@@ -1,0 +1,11 @@
+.git
+.claude
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+**/.env
+**/.env.local
+**/.env.*.local
+apps/backend/generated
+qa-artifacts
