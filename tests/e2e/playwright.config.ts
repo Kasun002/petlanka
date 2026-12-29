@@ -6,6 +6,7 @@ const adminUrl = process.env['E2E_ADMIN_URL'] ?? 'http://localhost:5174';
 
 export default defineConfig({
   testDir: './tests',
+  globalSetup: './global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 2 : 0,

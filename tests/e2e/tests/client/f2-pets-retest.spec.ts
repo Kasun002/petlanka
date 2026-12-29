@@ -4,6 +4,7 @@ import {
   OWNERS,
   WEB,
   adminLogin,
+  adminPets,
   adminUrl,
   clientLogin,
   clientUrl,
@@ -18,25 +19,35 @@ test.describe.configure({ mode: 'serial', timeout: 90_000 });
 
 const names = /Milo|Rocky|Simba|Luna|Tiger|Bella|Buddy|Coco|Kitty|Daisy|Pearl/;
 const month = { en: /[A-Z][a-z]{2}/, si: /[\u0D80-\u0DFF]/, ta: /[\u0B80-\u0BFF]/ };
-const range = { en: '1–10 of 12', si: '12 න් 1–10', ta: '12 இல் 1–10' };
+const range = {
+  en: (total: number) => `1–10 of ${total}`,
+  si: (total: number) => `${total} න් 1–10`,
+  ta: (total: number) => `${total} இல் 1–10`,
+};
 
 test('admin: registry name, pagination and dates in en/si/ta', async ({ browser, request }) => {
   const admin = await adminLogin(request);
+  const total = (await adminPets(request, admin)).length;
   for (const lang of ['en', 'si', 'ta'] as const) {
     const items = storage(admin, { ...admin.admin, type: 'admin' }, lang);
     const { context, page } = await open(browser, adminUrl, items);
     await page.goto('/pets');
     await expect(page.locator('tbody tr')).toHaveCount(10);
-    await expect(page.getByText(range[lang])).toBeVisible();
+    await expect(page.getByText(range[lang](total))).toBeVisible();
     const heading = await page.locator('main h2').innerText();
     await expect(page.getByRole('banner')).toContainText(heading);
     await expect(page.locator('aside')).toContainText(heading);
-    const expiry = await page.locator('tbody tr').nth(1).locator('td').nth(5).innerText();
+    // a seeded licensed pet, wherever newer applications have pushed it
+    await page.locator('input[aria-label]').last().fill('PL-TEST-00001');
+    await expect(page.locator('tbody tr')).toHaveCount(1);
+    const expiry = await page.locator('tbody tr td').nth(5).innerText();
     expect(expiry).toMatch(month[lang]);
     console.log('admin', lang, heading, '|', expiry);
     await page.getByRole('banner').getByRole('button').last().click();
     await shot(page, `a-notifications-${lang}`);
-    expect(await page.locator('body').innerText()).not.toMatch(/Fernando|Weerasinghe|PET-010/);
+    const panel = page.locator('div.shadow-xl:visible');
+    await expect(panel).toHaveCount(1);
+    expect(await panel.innerText()).not.toMatch(/Fernando|Weerasinghe|PET-010/);
     await context.close();
   }
 });

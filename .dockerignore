@@ -9,3 +9,4 @@
 **/.env.*.local
 apps/backend/generated
 qa-artifacts
+apps/backend/uploads

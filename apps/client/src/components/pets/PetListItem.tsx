@@ -16,10 +16,10 @@ export default function PetListItem({ pet }: Readonly<{ pet: Pet }>) {
       <PetAvatar species={pet.species} className="w-14 h-14 rounded-[14px]" />
       <div className="flex-1 min-w-0">
         <div className="flex items-start gap-2">
-          <p className="flex-1 font-bold text-[15px] leading-tight">{pet.name}</p>
+          <p className="flex-1 min-w-0 break-words font-bold text-[15px] leading-tight">{pet.name}</p>
           <StatusBadge status={pet.status} />
         </div>
-        <p className="text-[12.5px] text-muted mt-1 mb-1.5">
+        <p className="text-[12.5px] text-muted mt-1 mb-1.5 break-words">
           {t(`species.${pet.species}`)} · {pet.breed} · {t(pet.sterilised ? 'sterilised' : 'notSterilised')}
         </p>
         <p className="text-[12px] text-[#6E6A5F] md:pt-3 md:border-t md:border-black/[0.06]">

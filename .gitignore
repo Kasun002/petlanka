@@ -44,3 +44,6 @@ Thumbs.db
 
 # QA screenshots and videos
 qa-artifacts
+
+# Uploaded documents (personal data)
+apps/backend/uploads

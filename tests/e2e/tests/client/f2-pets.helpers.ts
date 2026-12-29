@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import type { AdminPet } from '../../../../packages/types/src/pet';
 
 export const root = resolve(__dirname, '../../../..');
 export const out = resolve(root, 'qa-artifacts/f2-pets');
@@ -84,3 +85,15 @@ export const sql = (statement: string) =>
       input: statement,
     },
   ).toString();
+
+/** Every registry row matching the query, so specs never assume how big the database is. */
+export const adminPets = async (request: APIRequestContext, t: Tokens, query = '') => {
+  const all: AdminPet[] = [];
+  for (let page = 1; ; page += 1) {
+    const res = await request.get(`${api}/admin/pets?limit=50&page=${page}${query}`, bearer(t));
+    expect(res.status(), query).toBe(200);
+    const body = (await res.json()) as { data: AdminPet[]; total: number };
+    all.push(...body.data);
+    if (!body.data.length || all.length >= body.total) return all;
+  }
+};

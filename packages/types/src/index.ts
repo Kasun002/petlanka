@@ -1,6 +1,7 @@
 // Shared API types between frontend and backend.
 // Only add types here that are genuinely shared (e.g. API response shapes).
 
+export * from './application';
 export * from './auth';
 export * from './client';
 export * from './pet';

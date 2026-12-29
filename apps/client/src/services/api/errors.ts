@@ -10,3 +10,19 @@ export const nullIfNotFound = (error: unknown): null => {
   if (isAxiosError(error) && error.response?.status === 404) return null;
   throw error;
 };
+
+export type SubmitErrorKey = 'microchip' | 'tooLarge' | 'tooMany' | 'unavailable' | 'profile' | 'rejected' | 'fileContent' | 'network' | 'generic';
+
+const SUBMIT_ERRORS: Partial<Record<number, SubmitErrorKey>> = {
+  400: 'rejected', 409: 'microchip', 413: 'tooLarge', 429: 'tooMany', 503: 'unavailable',
+};
+
+/** Why POST /client/applications failed, as an `apply` `errors.*` key. */
+export const submitErrorKey = (error: unknown): SubmitErrorKey => {
+  if (!isAxiosError<{ message?: unknown }>(error)) return 'generic';
+  if (!error.response) return 'network';
+  const message = error.response.data?.message;
+  if (typeof message === 'string' && message.startsWith('Complete your profile')) return 'profile';
+  if (typeof message === 'string' && message.includes('must be a JPG')) return 'fileContent';
+  return SUBMIT_ERRORS[error.response.status] ?? 'generic';
+};

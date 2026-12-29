@@ -32,7 +32,7 @@ export default function PetInfoCard({ pet }: Readonly<{ pet: Pet }>) {
     <div className="bg-white rounded-2xl border border-black/5 shadow-sm p-5 md:p-7">
       <div className="flex flex-col items-center text-center gap-3 mb-5 md:flex-row md:text-left md:gap-[18px]">
         <PetAvatar species={pet.species} className="w-[72px] h-[72px] rounded-[20px]" iconSize={32} />
-        <div>
+        <div className="min-w-0 max-w-full break-words">
           <h2 className="text-[20px] md:text-[24px] font-bold font-display leading-tight">{pet.name}</h2>
           <p className="text-[13px] text-muted mt-1 mb-2.5">
             {t(`species.${pet.species}`)} · {pet.breed} · {t(`sex.${pet.sex}`)}
@@ -47,7 +47,7 @@ export default function PetInfoCard({ pet }: Readonly<{ pet: Pet }>) {
           value ? (
             <div key={label} className={`${className} justify-between gap-3 py-2`}>
               <dt className="text-[12px] text-muted">{t(label)}</dt>
-              <dd className="text-[12.5px] font-semibold text-right">{value}</dd>
+              <dd className="text-[12.5px] font-semibold text-right min-w-0 break-words">{value}</dd>
             </div>
           ) : null,
         )}

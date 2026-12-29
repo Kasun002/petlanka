@@ -16,10 +16,10 @@ export default function PetCard({ pet }: Readonly<{ pet: Pet }>) {
   return (
     <Link
       to={`/pets/${pet.id}`}
-      className="block bg-white rounded-2xl shadow-sm border border-black/5 p-3.5 flex-shrink-0 min-w-[150px] md:min-w-0 md:flex md:gap-3.5 md:items-start md:p-[18px]"
+      className="block bg-white rounded-2xl shadow-sm border border-black/5 p-3.5 flex-shrink-0 min-w-[150px] max-w-[220px] md:max-w-none md:min-w-0 md:flex md:gap-3.5 md:items-start md:p-[18px]"
     >
       <PetAvatar species={pet.species} className="w-[52px] h-[52px] rounded-[14px] mb-2.5 md:mb-0" />
-      <div>
+      <div className="min-w-0 break-words">
         <p className="font-bold text-[14px]">{pet.name}</p>
         <p className="text-[11.5px] text-muted mt-0.5 mb-2">
           <span className="hidden md:inline">{t(`species.${pet.species}`)} · </span>

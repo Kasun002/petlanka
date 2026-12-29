@@ -28,6 +28,7 @@ model User {
   otpCodes      OtpCode[]
   refreshTokens RefreshToken[] @relation("UserRefreshTokens")
   pets          Pet[]
+  applications  Application[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -118,10 +119,69 @@ model Pet {
   licenceIssuedAt  DateTime?    @db.Date
   licenceExpiresAt DateTime?    @db.Date
 
+  applications Application[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([ownerId])
   @@index([district])
   @@index([licenceExpiresAt])
+}
+
+enum ApplicationStatus {
+  PENDING
+  INFO_REQUIRED
+  APPROVED
+  REJECTED
+}
+
+enum PaymentMethod {
+  CARD
+  MOBILE_WALLET
+  BANK_TRANSFER
+}
+
+enum DocumentKind {
+  PHOTO
+  VACCINATION
+}
+
+model Application {
+  id            String                @id @default(cuid())
+  // for the application number shown to the user
+  seq           Int                   @unique @default(autoincrement())
+  ownerId       String
+  owner         User                  @relation(fields: [ownerId], references: [id])
+  petId         String
+  pet           Pet                   @relation(fields: [petId], references: [id])
+  // chosen by the client; makes a double submit return the first application
+  submissionId  String
+  status        ApplicationStatus     @default(PENDING)
+  licenceType   LicenceType
+  feeAmount     Int
+  paymentMethod PaymentMethod
+  mockPayment   Boolean
+  paidAt        DateTime
+  documents     ApplicationDocument[]
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  @@unique([ownerId, submissionId])
+  @@index([petId])
+  @@index([status])
+}
+
+model ApplicationDocument {
+  id            String       @id @default(cuid())
+  applicationId String
+  application   Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  kind          DocumentKind
+  // generated file name inside UPLOAD_DIR
+  storedName    String       @unique
+  mimeType      String
+  size          Int
+  createdAt     DateTime     @default(now())
+
+  @@unique([applicationId, kind])
 }

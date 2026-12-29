@@ -25,14 +25,9 @@ export default function PetDetailPage() {
       {result.status !== 'ready' && <LoadMessage status={result.status} />}
       {result.status === 'ready' && !pet && <p className="py-10 text-center text-[14px] text-muted">{t('notFound')}</p>}
       {pet && (
-        <div className="space-y-3 md:space-y-0 md:grid md:grid-cols-[1fr_380px] md:gap-5 md:items-start">
+        <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-5 lg:items-start">
           <PetInfoCard pet={pet} />
           <div className="space-y-3">
-            {(pet.status === 'EXPIRES' || pet.status === 'EXPIRED') && (
-              <Link to="/apply" className="block text-center bg-primary text-white py-3.5 rounded-xl text-[14px] font-semibold hover:bg-primary-dark transition-colors">
-                {t('renew')}
-              </Link>
-            )}
             <ApplicationHistory petId={pet.id} />
           </div>
         </div>
