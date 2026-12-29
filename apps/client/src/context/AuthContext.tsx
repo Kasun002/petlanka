@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { AuthenticatedUser } from '@petlanka/types';
 import { AUTH_EXPIRED_EVENT } from '../interceptors/auth.interceptor';
+import { clearDrafts } from '../services/drafts';
 
 interface AuthCtx {
   user: AuthenticatedUser | null;
@@ -21,11 +22,13 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     localStorage.setItem('accessToken', tokens.accessToken);
     localStorage.setItem('refreshToken', tokens.refreshToken);
     localStorage.setItem('user', JSON.stringify(u));
+    clearDrafts();
     setUser(u);
   };
 
   const clearAuth = () => {
     ['accessToken', 'refreshToken', 'user'].forEach((k) => localStorage.removeItem(k));
+    clearDrafts();
     setUser(null);
   };
 

@@ -1,46 +1,48 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Application } from '../types/application';
-import rawData from '../data/applications.json';
+import { useApplicationList } from '../hooks/useApplications';
 import Card from '../components/ui/Card';
 import EmptyState from '../components/ui/EmptyState';
+import LoadMessage from '../components/ui/LoadMessage';
 import Pagination from '../components/ui/Pagination';
 import ApplicationFilters, { type AppFilters } from '../components/applications/ApplicationFilters';
 import ApplicationsTable from '../components/applications/ApplicationsTable';
 
-const data = rawData.list as Application[];
 const PER_PAGE = 10;
 
 export default function ApplicationsPage() {
   const { t } = useTranslation('applications');
-  const [filters, setFilters] = useState<AppFilters>({ search: '', status: '', type: '', district: '' });
+  const [filters, setFilters] = useState<AppFilters>({ search: '', status: 'PENDING', district: '' });
   const [page, setPage] = useState(1);
-
-  const filtered = useMemo(() => {
-    const q = filters.search.toLowerCase();
-    return data.filter((a) => {
-      if (filters.status   && a.status   !== filters.status)   return false;
-      if (filters.type     && a.type     !== filters.type)     return false;
-      if (filters.district && a.district !== filters.district) return false;
-      if (q && !a.applicant.toLowerCase().includes(q) && !a.pet.toLowerCase().includes(q) && !a.id.toLowerCase().includes(q)) return false;
-      return true;
-    });
-  }, [filters]);
-
-  const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  // The API rejects empty filters, so unset ones are left out.
+  const result = useApplicationList({
+    page,
+    limit: PER_PAGE,
+    status: filters.status || undefined,
+    search: filters.search.trim() || undefined,
+    district: filters.district || undefined,
+  });
 
   const handleFilters = (f: AppFilters) => { setFilters(f); setPage(1); };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <h2 className="text-[15px] font-bold">{t('title')}</h2>
+      <ApplicationFilters
+        value={filters}
+        counts={result.status === 'ready' ? result.data.counts : undefined}
+        onChange={handleFilters}
+      />
       <Card>
-        <ApplicationFilters value={filters} onChange={handleFilters} />
-        {paginated.length === 0
-          ? <EmptyState message={t('filters.searchPlaceholder')} />
-          : <ApplicationsTable rows={paginated} />
-        }
-        <Pagination total={filtered.length} perPage={PER_PAGE} current={page} onChange={setPage} />
+        {result.status !== 'ready' && <LoadMessage status={result.status} error={t('loadError')} />}
+        {result.status === 'ready' && (
+          <>
+            {result.data.data.length === 0
+              ? <EmptyState message={t('empty')} />
+              : <ApplicationsTable rows={result.data.data} />}
+            <Pagination total={result.data.total} perPage={PER_PAGE} current={page} onChange={setPage} />
+          </>
+        )}
       </Card>
     </div>
   );

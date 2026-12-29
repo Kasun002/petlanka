@@ -14,7 +14,7 @@ export default function InfoCard({ title, rows, children }: Readonly<Props>) {
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-start gap-3 py-2.5 border-b border-black/[0.05] last:border-0">
             <dt className="text-[12px] text-muted w-32 flex-shrink-0 pt-px">{label}</dt>
-            <dd className="text-[13px] text-gray-800 font-medium">{value}</dd>
+            <dd className="min-w-0 [overflow-wrap:anywhere] text-[13px] text-gray-800 font-medium">{value}</dd>
           </div>
         ))}
       </dl>

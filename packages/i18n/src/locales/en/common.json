@@ -8,7 +8,8 @@
     "REJECTED": "Rejected",
     "REVIEW": "Under Review",
     "INACTIVE": "Inactive",
-    "INFO_REQUIRED": "Info Required"
+    "INFO_REQUIRED": "Info Required",
+    "CLOSED": "Closed"
   },
   "validation": {
     "required": "This field is required",

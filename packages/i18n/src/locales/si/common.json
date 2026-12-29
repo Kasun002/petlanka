@@ -8,7 +8,8 @@
     "REJECTED": "ප්‍රතික්ෂේප",
     "REVIEW": "සමාලෝචනය යටතේ",
     "INACTIVE": "අක්‍රිය",
-    "INFO_REQUIRED": "තොරතුරු අවශ්‍යයි"
+    "INFO_REQUIRED": "තොරතුරු අවශ්‍යයි",
+    "CLOSED": "වසා ඇත"
   },
   "validation": {
     "required": "මෙම ක්ෂේත්‍රය අවශ්‍යයි",

@@ -5,6 +5,7 @@ import PetsPage from '../pages/PetsPage';
 import PetDetailPage from '../pages/PetDetailPage';
 import ApplyPage from '../pages/ApplyPage';
 import ApplicationDetailPage from '../pages/ApplicationDetailPage';
+import RespondRequestPage from '../pages/RespondRequestPage';
 import ProfilePage from '../pages/ProfilePage';
 import WelcomePage from '../pages/auth/WelcomePage';
 import LoginPage from '../pages/auth/LoginPage';
@@ -86,6 +87,14 @@ export default function App(): React.JSX.Element {
           element={
             <AuthRoute>
               <ApplicationDetailPage />
+            </AuthRoute>
+          }
+        />
+        <Route
+          path="/applications/:id/respond"
+          element={
+            <AuthRoute>
+              <RespondRequestPage />
             </AuthRoute>
           }
         />

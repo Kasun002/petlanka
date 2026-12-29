@@ -8,7 +8,8 @@
     "REJECTED": "நிராகரிக்கப்பட்டது",
     "REVIEW": "மதிப்பாய்வில்",
     "INACTIVE": "செயலற்றது",
-    "INFO_REQUIRED": "தகவல் தேவை"
+    "INFO_REQUIRED": "தகவல் தேவை",
+    "CLOSED": "மூடப்பட்டது"
   },
   "validation": {
     "required": "இந்த புலம் தேவையானது",

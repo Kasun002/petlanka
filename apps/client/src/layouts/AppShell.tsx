@@ -13,9 +13,9 @@ export default function AppShell() {
   const { user } = useAuth();
   const { t } = useTranslation('shell');
   const { pathname } = useLocation();
-  // design: on mobile, Profile has no header, and the apply flow has its own with no tab bar
-  const inApply = pathname === '/apply';
-  const noHeader = inApply || pathname === '/profile';
+  // design: on mobile, Profile and applications have no header; the apply and respond screens have no tab bar
+  const noTabs = pathname === '/apply' || pathname.endsWith('/respond');
+  const noHeader = noTabs || pathname === '/profile' || pathname.startsWith('/applications/');
   const profileState = useLoadClientProfile(!!user);
   const name = profileState.profile?.fullName;
 
@@ -55,10 +55,10 @@ export default function AppShell() {
     <div className="min-h-screen bg-surface flex flex-col font-body">
       {/* Mobile top header */}
       {!noHeader && <header className="md:hidden bg-primary rounded-b-[22px] px-[22px] pt-[22px] pb-4 flex-shrink-0">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <p className="text-[12.5px] text-white/75 mb-0.5">{t('header.greeting')}</p>
-            {name && <h1 className="text-[20px] font-bold text-white font-display break-words">{name}</h1>}
+            {name && <h1 className="text-[20px] font-bold text-white font-display">{name}</h1>}
           </div>
           <NotificationBell {...bell} stroke="#fff" className="bg-white/[0.14]" />
         </div>
@@ -102,12 +102,12 @@ export default function AppShell() {
       </header>
 
       {/* Page content */}
-      <main className={`flex-1 overflow-y-auto ${inApply ? '' : 'pb-[72px]'} md:pb-0`}>
+      <main className={`flex-1 overflow-y-auto ${noTabs ? '' : 'pb-[72px]'} md:pb-0`}>
         <Outlet context={profileState} />
       </main>
 
       {/* Mobile bottom tab bar */}
-      {!inApply && <nav className="md:hidden fixed bottom-0 left-0 right-0 flex bg-white border-t border-black/[0.08] pb-3.5 pt-2.5 z-10">
+      {!noTabs && <nav className="md:hidden fixed bottom-0 left-0 right-0 flex bg-white border-t border-black/[0.08] pb-3.5 pt-2.5 z-10">
         {TABS.map((tab) => (
           <NavLink
             key={tab.to}
