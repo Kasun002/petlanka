@@ -24,8 +24,25 @@ export const MICROCHIP_REGEX = /^[A-Za-z0-9-]{8,30}$/;
 export const PAYMENT_METHODS = ['CARD', 'MOBILE_WALLET', 'BANK_TRANSFER'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
-export type ApplicationStatus = 'PENDING' | 'INFO_REQUIRED' | 'APPROVED' | 'REJECTED';
-export type DocumentKind = 'PHOTO' | 'VACCINATION';
+/** CLOSED: an information request was not answered by its deadline. */
+export const APPLICATION_STATUSES = [
+  'PENDING',
+  'INFO_REQUIRED',
+  'APPROVED',
+  'REJECTED',
+  'CLOSED',
+] as const;
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+/** Documents an officer can ask for. Also the multipart field names of the response. */
+export const REQUEST_DOCUMENT_CODES = [
+  'MICROCHIP_CERTIFICATE',
+  'STERILISATION_PROOF',
+  'ADDRESS_PROOF',
+  'PET_PHOTO',
+] as const;
+export type RequestDocumentCode = (typeof REQUEST_DOCUMENT_CODES)[number];
+export type DocumentKind = 'PHOTO' | 'VACCINATION' | RequestDocumentCode;
 
 export interface ApplicationDocument {
   id: string;
@@ -33,6 +50,22 @@ export interface ApplicationDocument {
   mimeType: 'image/jpeg' | 'image/png' | 'application/pdf';
   /** Bytes. */
   size: number;
+  /** Set on documents sent in answer to an information request. */
+  infoRequestId: string | null;
+}
+
+export interface InfoRequest {
+  id: string;
+  /** The officer's message to the applicant. */
+  message: string;
+  documents: RequestDocumentCode[];
+  questions: string[];
+  /** Same order as `questions`; empty until answered. */
+  answers: string[];
+  /** ISO date-times. */
+  requestedAt: string;
+  respondBy: string;
+  respondedAt: string | null;
 }
 
 /** POST, list item and detail of /api/v1/client/applications. */
@@ -53,6 +86,12 @@ export interface LicenceApplication {
   submittedAt: string;
   updatedAt: string;
   documents: ApplicationDocument[];
+  /** When it was approved, rejected or closed. */
+  decidedAt: string | null;
+  /** Set only when REJECTED. */
+  rejectionReason: string | null;
+  /** Newest first. While INFO_REQUIRED, the first one is the open request. */
+  infoRequests: InfoRequest[];
 }
 
 /**

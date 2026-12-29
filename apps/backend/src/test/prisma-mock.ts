@@ -25,15 +25,23 @@ const mock = {
     findMany: jest.fn(),
     findFirst: jest.fn(),
     count: jest.fn(),
+    updateMany: jest.fn(),
   },
   application: {
     findMany: jest.fn(),
     findFirst: jest.fn(),
     create: jest.fn(),
     count: jest.fn(),
+    updateMany: jest.fn(),
+    groupBy: jest.fn(),
   },
   applicationDocument: {
     findFirst: jest.fn(),
+    createMany: jest.fn(),
+  },
+  infoRequest: {
+    create: jest.fn(),
+    updateMany: jest.fn(),
   },
   refreshToken: {
     create: jest.fn(),

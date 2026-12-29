@@ -4,14 +4,12 @@ import type { Prisma } from '../../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ADMIN_PET_SELECT, PET_SELECT, toAdminPet, toPet } from './pet.mapper';
 import { statusWhere } from './pet-status';
+import { containsText } from './contains-text';
 
 const DEFAULT_LIMIT = 20;
 
 function adminWhere({ search, species, status, district }: AdminPetQuery): Prisma.PetWhereInput {
-  // Prisma passes these to ILIKE as written: escape its wildcards so they match literally.
-  const contains = search
-    ? { contains: search.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' as const }
-    : undefined;
+  const contains = search ? containsText(search) : undefined;
   return {
     species,
     district,
