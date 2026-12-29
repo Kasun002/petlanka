@@ -1,4 +1,9 @@
-import type { ApplicationDocument, LicenceApplication } from '@petlanka/types';
+import type {
+  ApplicationDocument,
+  InfoRequest,
+  LicenceApplication,
+  RequestDocumentCode,
+} from '@petlanka/types';
 import type { Prisma } from '../../../generated/prisma/client';
 
 export const APPLICATION_SELECT = {
@@ -14,8 +19,23 @@ export const APPLICATION_SELECT = {
   updatedAt: true,
   pet: { select: { id: true, name: true, species: true } },
   documents: {
-    select: { id: true, kind: true, mimeType: true, size: true },
-    orderBy: { kind: 'asc' },
+    select: { id: true, kind: true, mimeType: true, size: true, infoRequestId: true },
+    orderBy: [{ createdAt: 'asc' }, { kind: 'asc' }],
+  },
+  decidedAt: true,
+  rejectionReason: true,
+  infoRequests: {
+    select: {
+      id: true,
+      message: true,
+      documents: true,
+      questions: true,
+      answers: true,
+      createdAt: true,
+      respondBy: true,
+      respondedAt: true,
+    },
+    orderBy: { createdAt: 'desc' },
   },
 } satisfies Prisma.ApplicationSelect;
 
@@ -23,12 +43,32 @@ type ApplicationRow = Prisma.ApplicationGetPayload<{ select: typeof APPLICATION_
 
 const SRI_LANKA_OFFSET_MS = 330 * 60 * 1000;
 
-export function toApplication(row: ApplicationRow): LicenceApplication {
-  const { seq, feeAmount, paidAt, createdAt, updatedAt, documents, ...rest } = row;
-  const year = new Date(createdAt.getTime() + SRI_LANKA_OFFSET_MS).getUTCFullYear();
+/** `PREFIX-<year in Sri Lanka>-00012`. */
+export function yearNumber(prefix: string, date: Date, seq: number): string {
+  const year = new Date(date.getTime() + SRI_LANKA_OFFSET_MS).getUTCFullYear();
+  return `${prefix}-${year}-${String(seq).padStart(5, '0')}`;
+}
+
+function toInfoRequest(row: ApplicationRow['infoRequests'][number]): InfoRequest {
+  const { documents, createdAt, respondBy, respondedAt, ...rest } = row;
   return {
     ...rest,
-    number: `PL-APP-${year}-${String(seq).padStart(5, '0')}`,
+    // only requestable codes are ever written
+    documents: documents as RequestDocumentCode[],
+    requestedAt: createdAt.toISOString(),
+    respondBy: respondBy.toISOString(),
+    respondedAt: respondedAt?.toISOString() ?? null,
+  };
+}
+
+export function toApplication(row: ApplicationRow): LicenceApplication {
+  const { seq, feeAmount, paidAt, createdAt, updatedAt, documents, ...rest } = row;
+  const { decidedAt, infoRequests, ...shared } = rest;
+  return {
+    ...shared,
+    number: yearNumber('PL-APP', createdAt, seq),
+    decidedAt: decidedAt?.toISOString() ?? null,
+    infoRequests: infoRequests.map(toInfoRequest),
     fee: feeAmount,
     paidAt: paidAt.toISOString(),
     submittedAt: createdAt.toISOString(),

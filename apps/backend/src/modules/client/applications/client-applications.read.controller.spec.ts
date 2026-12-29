@@ -55,10 +55,15 @@ describe('ClientApplicationsController read', () => {
       submittedAt: '2026-05-01T04:00:00.000Z',
       updatedAt: '2026-05-01T04:00:00.000Z',
       documents: applicationRow.documents,
+      decidedAt: null,
+      rejectionReason: null,
+      infoRequests: [],
     });
     const { where, select } = prismaMock.application.findFirst.mock.calls[0][0];
     expect(where).toEqual({ id: 'app-1', ownerId: 'user-1' });
     expect(select.documents.select).not.toHaveProperty('storedName');
+    expect(select).not.toHaveProperty('reviewNotes');
+    expect(select).not.toHaveProperty('decidedBy');
   });
 
   it('serves a document to its owner as a private attachment', async () => {

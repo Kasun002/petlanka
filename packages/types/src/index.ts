@@ -2,6 +2,7 @@
 // Only add types here that are genuinely shared (e.g. API response shapes).
 
 export * from './application';
+export * from './application-review';
 export * from './auth';
 export * from './client';
 export * from './pet';

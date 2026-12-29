@@ -43,6 +43,11 @@ describe('ClientApplicationsController submit', () => {
     prismaMock.application.findFirst.mockResolvedValue(null);
     prismaMock.pet.findFirst.mockResolvedValue(null);
     prismaMock.application.create.mockResolvedValue(applicationRow);
+    prismaMock.$transaction.mockImplementation((arg) =>
+      (arg as (p: typeof prismaMock) => Promise<unknown>)(prismaMock),
+    );
+    // a registered microchip is not reclaimable unless a test says so
+    prismaMock.pet.updateMany.mockResolvedValue({ count: 0 });
   });
 
   const submit = (

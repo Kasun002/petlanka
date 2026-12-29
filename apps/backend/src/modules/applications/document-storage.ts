@@ -3,7 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { ApplicationDocument, DocumentKind } from '@petlanka/types';
+import type { ApplicationDocument, DocumentKind, RequestDocumentCode } from '@petlanka/types';
 
 /** The parts of a multer memory-storage file that are used. Its name and declared type are not. */
 export interface UploadedDocument {
@@ -33,11 +33,14 @@ const TYPES = [
 /** Judges a file by its first bytes and gives it a generated name. */
 function check(file: UploadedDocument, kind: DocumentKind): CheckedDocument {
   const type = TYPES.find(({ magic }) => file.buffer.subarray(0, magic.length).equals(magic));
-  if (!type || (kind === 'PHOTO' && type.mimeType === 'application/pdf')) {
+  const isPhoto = kind === 'PHOTO' || kind === 'PET_PHOTO';
+  if (!type || (isPhoto && type.mimeType === 'application/pdf')) {
     throw new BadRequestException(
-      kind === 'PHOTO'
+      isPhoto
         ? 'The pet photo must be a JPG or PNG file'
-        : 'The vaccination record must be a JPG, PNG or PDF file',
+        : kind === 'VACCINATION'
+          ? 'The vaccination record must be a JPG, PNG or PDF file'
+          : 'Documents must be JPG, PNG or PDF files',
     );
   }
   const storedName = `${randomUUID()}.${type.extension}`;
@@ -49,6 +52,20 @@ export function checkDocuments({ photo, vaccination }: UploadedDocuments): Check
   const documents = [check(vaccination[0], 'VACCINATION')];
   if (photo?.[0]) documents.push(check(photo[0], 'PHOTO'));
   return documents;
+}
+
+/** Exactly the documents the officer asked for. */
+export function checkResponse(
+  files: Partial<Record<RequestDocumentCode, UploadedDocument[]>>,
+  requested: RequestDocumentCode[],
+): CheckedDocument[] {
+  const extra = Object.keys(files).some((code) => !requested.includes(code as RequestDocumentCode));
+  if (extra) throw new BadRequestException('A file was not asked for');
+  return requested.map((code) => {
+    const file = files[code]?.[0];
+    if (!file) throw new BadRequestException('Attach every requested document');
+    return check(file, code);
+  });
 }
 
 /** Files on local disk, outside anything that is served statically. */

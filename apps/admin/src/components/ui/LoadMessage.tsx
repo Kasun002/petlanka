@@ -1,13 +1,19 @@
 import { useTranslation } from 'react-i18next';
 
-export default function LoadMessage({ status }: Readonly<{ status: 'loading' | 'error' }>) {
+interface Props {
+  status: 'loading' | 'error';
+  /** Replaces the pet wording of the error. */
+  error?: string;
+}
+
+export default function LoadMessage({ status, error }: Readonly<Props>) {
   const { t } = useTranslation('pets');
   return (
     <p
       role={status === 'error' ? 'alert' : 'status'}
       className={`py-16 text-center text-[13px] ${status === 'error' ? 'text-[#C0362C]' : 'text-muted'}`}
     >
-      {t(status === 'error' ? 'loadError' : 'loading')}
+      {status === 'error' ? (error ?? t('loadError')) : t('loading')}
     </p>
   );
 }

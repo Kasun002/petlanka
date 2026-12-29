@@ -6,7 +6,8 @@ const BADGE_STYLES: Record<string, { bg: string; color: string }> = {
   PENDING: { bg: '#FCF0DA', color: '#B4740C' },
   EXPIRED: { bg: '#FBE9E7', color: '#C0362C' },
   REVIEW:  { bg: '#FCF0DA', color: '#B4740C' },
-  INFO_REQUIRED: { bg: '#FBE9E7', color: '#C0362C' },
+  INFO_REQUIRED: { bg: '#EFEAFB', color: '#5B3FA8' },
+  CLOSED: { bg: '#F3F4F6', color: '#6B7280' },
   APPROVED: { bg: '#E5F5EC', color: '#1E8A5F' },
   REJECTED: { bg: '#FBE9E7', color: '#C0362C' },
 };

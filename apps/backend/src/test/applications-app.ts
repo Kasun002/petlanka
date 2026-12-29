@@ -7,6 +7,7 @@ import { Test } from '@nestjs/testing';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ApplicationsService } from '../modules/applications/applications.service';
 import { DocumentStorage } from '../modules/applications/document-storage';
+import { ApplicationResponseService } from '../modules/applications/application-response.service';
 import { ClientApplicationsController } from '../modules/client/applications/client-applications.controller';
 import { validationPipe } from '../validation-pipe';
 import { TokenUser } from './pets-app';
@@ -23,6 +24,7 @@ export async function createApplicationsApp(
     controllers: [ClientApplicationsController],
     providers: [
       ApplicationsService,
+      ApplicationResponseService,
       DocumentStorage,
       prismaMockProvider,
       { provide: ConfigService, useValue: { get: (key: string): string | undefined => env[key] } },
@@ -51,5 +53,16 @@ export const applicationRow = {
   createdAt: new Date('2026-05-01T04:00:00Z'),
   updatedAt: new Date('2026-05-01T04:00:00Z'),
   pet: { id: 'pet-9', name: 'Milo', species: 'Dog' },
-  documents: [{ id: 'doc-1', kind: 'VACCINATION', mimeType: 'application/pdf', size: 12 }],
+  documents: [
+    {
+      id: 'doc-1',
+      kind: 'VACCINATION',
+      mimeType: 'application/pdf',
+      size: 12,
+      infoRequestId: null,
+    },
+  ],
+  decidedAt: null,
+  rejectionReason: null,
+  infoRequests: [],
 };

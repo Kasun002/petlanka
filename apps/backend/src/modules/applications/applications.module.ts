@@ -1,9 +1,23 @@
 import { Module } from '@nestjs/common';
+import { AdminApplicationsService } from './admin-applications.service';
+import { ApplicationResponseService } from './application-response.service';
+import { ApplicationReviewService } from './application-review.service';
 import { ApplicationsService } from './applications.service';
 import { DocumentStorage } from './document-storage';
 
 @Module({
-  providers: [ApplicationsService, DocumentStorage],
-  exports: [ApplicationsService],
+  providers: [
+    ApplicationsService,
+    ApplicationResponseService,
+    ApplicationReviewService,
+    AdminApplicationsService,
+    DocumentStorage,
+  ],
+  exports: [
+    ApplicationsService,
+    ApplicationResponseService,
+    ApplicationReviewService,
+    AdminApplicationsService,
+  ],
 })
 export class ApplicationsModule {}

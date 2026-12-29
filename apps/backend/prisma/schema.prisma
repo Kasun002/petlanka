@@ -59,6 +59,8 @@ model Admin {
   role          RoleName       @default(ADMIN)
   isActive      Boolean        @default(true)
   refreshTokens RefreshToken[] @relation("AdminRefreshTokens")
+  decisions     Application[]
+  infoRequests  InfoRequest[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 }
@@ -134,6 +136,7 @@ enum ApplicationStatus {
   INFO_REQUIRED
   APPROVED
   REJECTED
+  CLOSED
 }
 
 enum PaymentMethod {
@@ -145,6 +148,10 @@ enum PaymentMethod {
 enum DocumentKind {
   PHOTO
   VACCINATION
+  MICROCHIP_CERTIFICATE
+  STERILISATION_PROOF
+  ADDRESS_PROOF
+  PET_PHOTO
 }
 
 model Application {
@@ -164,12 +171,21 @@ model Application {
   mockPayment   Boolean
   paidAt        DateTime
   documents     ApplicationDocument[]
+  // deadline of the open information request; null unless INFO_REQUIRED
+  respondBy       DateTime?
+  decidedAt       DateTime?
+  decidedById     String?
+  decidedBy       Admin?        @relation(fields: [decidedById], references: [id])
+  rejectionReason String?
+  reviewNotes     String?
+  infoRequests    InfoRequest[]
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
 
   @@unique([ownerId, submissionId])
   @@index([petId])
   @@index([status])
+  @@index([decidedById])
 }
 
 model ApplicationDocument {
@@ -181,7 +197,30 @@ model ApplicationDocument {
   storedName    String       @unique
   mimeType      String
   size          Int
+  // set on documents sent in answer to an information request
+  infoRequestId String?
+  infoRequest   InfoRequest? @relation(fields: [infoRequestId], references: [id], onDelete: Cascade)
   createdAt     DateTime     @default(now())
 
-  @@unique([applicationId, kind])
+  @@unique([applicationId, kind, infoRequestId])
+  @@index([infoRequestId])
+}
+
+model InfoRequest {
+  id            String                @id @default(cuid())
+  applicationId String
+  application   Application           @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  message       String
+  documents     DocumentKind[]
+  questions     String[]
+  answers       String[]
+  respondBy     DateTime
+  respondedAt   DateTime?
+  createdById   String
+  createdBy     Admin                 @relation(fields: [createdById], references: [id])
+  files         ApplicationDocument[]
+  createdAt     DateTime              @default(now())
+
+  @@index([applicationId])
+  @@index([createdById])
 }

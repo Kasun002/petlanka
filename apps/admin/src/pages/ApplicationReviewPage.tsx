@@ -1,60 +1,47 @@
-import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import type { Application, AppStatus } from '../types/application';
-import rawData from '../data/applications.json';
-import ApplicationDetail from '../components/applications/ApplicationDetail';
-import ReviewActions from '../components/applications/ReviewActions';
-
-const data = rawData.list as Application[];
+import { formatDate } from '@petlanka/i18n';
+import { useAdminApplication } from '../hooks/useApplications';
+import LoadMessage from '../components/ui/LoadMessage';
+import ApplicationStatusBadge from '../components/applications/ApplicationStatusBadge';
+import ReviewHeader from '../components/applications/ReviewHeader';
+import ApplicantCards from '../components/applications/ApplicantCards';
+import DocumentList from '../components/applications/DocumentList';
+import RequestHistory from '../components/applications/RequestHistory';
+import LicenceFeeCard from '../components/applications/LicenceFeeCard';
+import ReviewNotes from '../components/applications/ReviewNotes';
+import DecisionCard from '../components/applications/DecisionCard';
 
 export default function ApplicationReviewPage() {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const { t } = useTranslation('applications');
+  const { id = '' } = useParams<{ id: string }>();
+  const { t, i18n } = useTranslation('applications');
+  const { result, replace, reload } = useAdminApplication(id);
 
-  const app = data.find((a) => a.id === id);
-
-  const [status, setStatus]  = useState<AppStatus>(app?.status ?? 'PENDING');
-  const [notes,  setNotes]   = useState(app?.notes ?? '');
-
-  if (!app) {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 text-muted text-[13px]">
-        Application not found.
-      </div>
-    );
-  }
-
-  const handleAction = (action: AppStatus) => setStatus(action);
+  if (result.status !== 'ready') return <LoadMessage status={result.status} error={t('loadError')} />;
+  const app = result.data;
+  if (!app) return <p className="py-24 text-center text-muted text-[13px]">{t('notFound')}</p>;
 
   return (
-    <div className="space-y-5">
-      <button
-        onClick={() => navigate('/applications')}
-        className="flex items-center gap-1.5 text-[13px] text-primary font-semibold hover:underline"
+    <div className="space-y-5 [overflow-wrap:anywhere]">
+      <ReviewHeader
+        backTo="/applications"
+        backLabel={t('back')}
+        title={t('heading', { number: app.number })}
+        subtitle={t('subtitle', { date: formatDate(app.submittedAt, i18n.resolvedLanguage) })}
       >
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="block flex-shrink-0">
-          <path d="M9 3L4 7l5 4" />
-        </svg>
-        {t('review.back')}
-      </button>
+        <ApplicationStatusBadge status={app.status} />
+      </ReviewHeader>
 
-      <h2 className="text-[15px] font-bold">
-        {t('review.title')} — {app.applicant}
-      </h2>
-
-      <div className="flex gap-5 items-start">
-        <div className="flex-1 min-w-0">
-          <ApplicationDetail app={{ ...app, status, notes }} />
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-5 xl:items-start">
+        <div className="space-y-4 min-w-0">
+          <ApplicantCards application={app} />
+          <DocumentList application={app} />
+          <RequestHistory requests={app.infoRequests} />
         </div>
-        <div className="w-72 flex-shrink-0">
-          <ReviewActions
-            status={status}
-            notes={notes}
-            onNotesChange={setNotes}
-            onAction={handleAction}
-          />
+        <div className="space-y-4 min-w-0">
+          <LicenceFeeCard application={app} />
+          <ReviewNotes key={app.id} application={app} onSaved={replace} />
+          <DecisionCard application={app} onDone={replace} onReload={reload} />
         </div>
       </div>
     </div>

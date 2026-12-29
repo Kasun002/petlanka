@@ -10,8 +10,10 @@ import { licenceFee } from '@petlanka/types';
 import type { ApplicationQuery, LicenceApplication, PaginatedResponse } from '@petlanka/types';
 import { PrismaService } from '../../prisma/prisma.service';
 import { today } from '../pets/pet-status';
+import { closeOverdue } from './application-expiry';
 import { APPLICATION_SELECT, toApplication } from './application.mapper';
 import { checkDocuments, DocumentStorage, UploadedDocuments } from './document-storage';
+import { MICROCHIP_TAKEN, reclaimPet } from './reclaim-pet';
 import type { SubmitApplicationDto } from './dto/submit-application.dto';
 
 const DEFAULT_LIMIT = 20;
@@ -24,7 +26,10 @@ export class ApplicationsService {
     private readonly config: ConfigService,
   ) {}
 
-  /** Creates the pet (no licence yet) and its application. Payment is mocked. */
+  /**
+   * Creates the pet (no licence yet), or reclaims a rejected one, and its application. Payment is
+   * mocked.
+   */
   async submit(
     ownerId: string,
     dto: SubmitApplicationDto,
@@ -41,32 +46,41 @@ export class ApplicationsService {
     }
     const documents = checkDocuments(files);
     const place = await this.placeKept(ownerId, city, district);
-    if (await this.isRegistered(pet.microchip)) return this.duplicate(ownerId, submissionId);
+    const details = { ...pet, ...place, dob: new Date(dob) };
+    // an unanswered request past its deadline no longer blocks applying again
+    await closeOverdue(this.prisma);
+    const known = await this.findPet(pet.microchip);
 
     try {
       await this.storage.save(documents);
-      const row = await this.prisma.application.create({
-        data: {
-          owner: { connect: { id: ownerId } },
-          submissionId,
-          licenceType,
-          paymentMethod,
-          feeAmount: licenceFee(licenceType, pet.sterilised),
-          mockPayment: true,
-          paidAt: new Date(),
-          pet: { create: { ...pet, ...place, ownerId, dob: new Date(dob) } },
-          documents: { create: documents.map(({ buffer: _, ...document }) => document) },
-        },
-        select: APPLICATION_SELECT,
+      const row = await this.prisma.$transaction(async (tx) => {
+        if (known) await reclaimPet(tx, known.id, ownerId, details);
+        return tx.application.create({
+          data: {
+            owner: { connect: { id: ownerId } },
+            submissionId,
+            licenceType,
+            paymentMethod,
+            feeAmount: licenceFee(licenceType, pet.sterilised),
+            mockPayment: true,
+            paidAt: new Date(),
+            pet: known ? { connect: { id: known.id } } : { create: { ...details, ownerId } },
+            documents: { create: documents.map(({ buffer: _, ...document }) => document) },
+          },
+          select: APPLICATION_SELECT,
+        });
       });
       return toApplication(row);
     } catch (error) {
       await this.storage.remove(documents);
+      const code = (error as { code?: string }).code;
+      if (code !== 'P2002' && !(error instanceof ConflictException)) throw error;
       // a concurrent request won: either this same submission, or the same microchip
-      if ((error as { code?: string }).code !== 'P2002') throw error;
       const sent = await this.findSubmission(ownerId, submissionId);
       if (sent) return sent;
-      if (await this.isRegistered(pet.microchip)) return this.duplicate(ownerId, submissionId);
+      if (code === 'P2002' && (await this.findPet(pet.microchip))) {
+        throw new ConflictException(MICROCHIP_TAKEN);
+      }
       throw error;
     }
   }
@@ -75,6 +89,7 @@ export class ApplicationsService {
     ownerId: string,
     { page = 1, limit = DEFAULT_LIMIT, petId }: ApplicationQuery,
   ): Promise<PaginatedResponse<LicenceApplication>> {
+    await closeOverdue(this.prisma);
     const where = { ownerId, petId };
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.application.findMany({
@@ -90,6 +105,7 @@ export class ApplicationsService {
   }
 
   async getOwn(ownerId: string, id: string): Promise<LicenceApplication> {
+    await closeOverdue(this.prisma);
     const row = await this.prisma.application.findFirst({
       where: { id, ownerId },
       select: APPLICATION_SELECT,
@@ -123,15 +139,8 @@ export class ApplicationsService {
     return row && toApplication(row);
   }
 
-  /** The microchip is taken: by this very submission (a double submit) or by another pet. */
-  private async duplicate(ownerId: string, submissionId: string): Promise<LicenceApplication> {
-    const sent = await this.findSubmission(ownerId, submissionId);
-    if (sent) return sent;
-    throw new ConflictException('This microchip number is already registered');
-  }
-
-  private async isRegistered(microchip: string): Promise<boolean> {
-    return !!(await this.prisma.pet.findFirst({ where: { microchip }, select: { id: true } }));
+  private findPet(microchip: string): Promise<{ id: string } | null> {
+    return this.prisma.pet.findFirst({ where: { microchip }, select: { id: true } });
   }
 
   private async placeKept(

@@ -1,5 +1,14 @@
-import type { LicenceApplication, PaginatedResponse, SubmitApplicationFields } from '@petlanka/types';
+import type {
+  LicenceApplication,
+  PaginatedResponse,
+  RequestDocumentCode,
+  RespondFields,
+  SubmitApplicationFields,
+} from '@petlanka/types';
 import api from './client';
+import { nullIfNotFound } from './errors';
+
+export type RequestFiles = Partial<Record<RequestDocumentCode, File>>;
 
 export interface ApplicationFiles {
   vaccination: File;
@@ -37,3 +46,26 @@ export const getPetApplications = (petId: string) =>
   api
     .get<PaginatedResponse<LicenceApplication>>('/v1/client/applications', { params: { petId, limit: 50 } })
     .then((r) => r.data.data);
+
+export const getApplication = (id: string) =>
+  api
+    .get<LicenceApplication>(`/v1/client/applications/${encodeURIComponent(id)}`)
+    .then((r) => r.data, nullIfNotFound);
+
+export const respondToRequest = async (
+  id: string,
+  { requestId, answers = [] }: RespondFields,
+  files: RequestFiles,
+): Promise<LicenceApplication> => {
+  const body = new FormData();
+  body.append('requestId', requestId);
+  for (const answer of answers) body.append('answers', answer);
+  for (const [code, file] of Object.entries(files)) body.append(code, file);
+
+  const response = await api.post<LicenceApplication>(
+    `/v1/client/applications/${encodeURIComponent(id)}/response`,
+    body,
+    { headers: { 'Content-Type': 'multipart/form-data' }, timeout: UPLOAD_TIMEOUT_MS },
+  );
+  return response.data;
+};

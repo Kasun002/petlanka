@@ -1,13 +1,18 @@
 {
   "title": "Applications",
-  "filters": {
-    "allStatuses": "All Statuses",
-    "allTypes": "All Types",
-    "allDistricts": "All Districts",
-    "searchPlaceholder": "Search applicant, pet, ID…"
+  "searchPlaceholder": "Search by applicant, pet or reference…",
+  "allDistricts": "All Districts",
+  "district": "District",
+  "tabs": {
+    "PENDING": "Pending",
+    "INFO_REQUIRED": "Info requested",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "ALL": "All"
   },
-  "table": {
-    "id": "App ID",
+  "infoRequested": "Info requested",
+  "columns": {
+    "reference": "Reference",
     "applicant": "Applicant",
     "pet": "Pet",
     "type": "Type",
@@ -15,29 +20,119 @@
     "submitted": "Submitted",
     "status": "Status"
   },
-  "detail": {
-    "applicantInfo": "Applicant Info",
-    "petInfo": "Pet Info",
-    "nic": "NIC",
-    "phone": "Phone",
-    "email": "Email",
-    "species": "Species",
-    "breed": "Breed",
-    "dob": "Date of Birth",
-    "microchip": "Microchip No."
+  "new": "New",
+  "open": "Review",
+  "empty": "No applications found.",
+  "loadError": "Could not load applications. Please try again.",
+  "notFound": "Application not found.",
+  "back": "Back",
+  "cancel": "Cancel",
+  "reload": "Reload",
+  "heading": "Application {{number}}",
+  "subtitle": "New licence · Submitted {{date}}",
+  "applicant": {
+    "title": "Applicant",
+    "fullName": "Full name",
+    "nic": "NIC number",
+    "phone": "Mobile",
+    "address": "Address"
   },
-  "review": {
-    "title": "Review Application",
-    "notes": "Notes",
-    "notesPlaceholder": "Add review notes…",
-    "approve": "Approve",
-    "reject": "Reject",
-    "requestInfo": "Request Info",
-    "back": "Back to Applications",
-    "currentStatus": "Current Status",
-    "appId": "Application ID",
-    "type": "Type",
-    "district": "District",
-    "submitted": "Submitted"
+  "pet": {
+    "title": "Pet details",
+    "name": "Name",
+    "speciesBreed": "Species / breed",
+    "sexColour": "Sex / colour",
+    "microchip": "Microchip no.",
+    "sterilisation": "Sterilisation",
+    "keptAt": "Kept at"
+  },
+  "documentsTitle": "Supporting documents",
+  "download": "Download",
+  "downloadError": "Could not download the document.",
+  "downloadMissing": "This file is no longer available.",
+  "sentOnRequest": "Sent on request",
+  "documents": {
+    "PHOTO": "Photo of pet",
+    "VACCINATION": "Vaccination record",
+    "MICROCHIP_CERTIFICATE": "Clearer photo of microchip certificate",
+    "STERILISATION_PROOF": "Proof of sterilisation (vet certificate)",
+    "ADDRESS_PROOF": "Updated proof of address",
+    "PET_PHOTO": "Passport-size photo of pet"
+  },
+  "history": {
+    "title": "Information requests",
+    "requested": "Requested {{date}}",
+    "responded": "Answered {{date}}",
+    "due": "Due {{date}}"
+  },
+  "licence": {
+    "title": "Licence & fee",
+    "type": "Licence type",
+    "fee": "Fee",
+    "amount": "Rs. {{amount}}",
+    "payment": "Payment",
+    "received": "Received",
+    "testPayment": "Test payment, no money taken",
+    "number": "Licence number",
+    "expires": "Expires"
+  },
+  "notes": {
+    "title": "Review notes",
+    "placeholder": "Add a note for your records…",
+    "internal": "Not shown to the applicant.",
+    "save": "Save notes",
+    "saved": "Notes saved."
+  },
+  "decision": {
+    "title": "Decision",
+    "approve": "Approve & issue licence",
+    "requestInfo": "Request more information",
+    "reject": "Reject application",
+    "by": {
+      "APPROVED": "Approved by {{name}} on {{date}}",
+      "REJECTED": "Rejected by {{name}} on {{date}}"
+    },
+    "closed": "Closed on {{date}}: the request was not answered in time."
+  },
+  "approve": {"title": "Approve application?", "text": "This issues a licence for {{pet}}. It cannot be undone.", "confirm": "Approve & issue"},
+  "reject": {
+    "title": "Reject application",
+    "reason": "Reason",
+    "hint": "The applicant will see this.",
+    "required": "Enter a reason",
+    "confirm": "Reject"
+  },
+  "request": {
+    "title": "Request more information",
+    "drafting": "Drafting request",
+    "documents": "Missing or unclear documents",
+    "documentsHint": "Tick anything the applicant needs to re-upload.",
+    "questions": "Additional questions for the applicant",
+    "questionsHint": "Add any custom question — the applicant answers it directly in their app.",
+    "question": "Question {{number}}",
+    "removeQuestion": "Remove question {{number}}",
+    "addQuestion": "Add a question",
+    "emptyQuestion": "Write the question or remove it",
+    "message": "Message to applicant",
+    "messageRequired": "Enter a message",
+    "defaultMessage": "Hi {{name}}, thanks for your application for {{pet}}. To continue processing it, please provide the items listed. We'll review again as soon as we hear back from you.",
+    "preview": "What the applicant sees",
+    "documentCount_one": "{{count}} document",
+    "documentCount_other": "{{count}} documents",
+    "questionCount_one": "{{count}} question",
+    "questionCount_other": "{{count}} questions",
+    "previewText": "A notification and an \"Action needed\" card appear in {{pet}}'s application until they respond.",
+    "deadline": "Response deadline",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "deadlineHint": "If there's no response by the deadline, the application is automatically closed.",
+    "nothing": "Tick a document or add a question",
+    "send": "Send request to applicant"
+  },
+  "errors": {
+    "gone": "This application no longer exists.",
+    "invalid": "The server did not accept this. Check the text and try again.",
+    "conflict": "This application has changed. Reload it.",
+    "generic": "Something went wrong. Please try again."
   }
 }

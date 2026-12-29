@@ -26,3 +26,14 @@ export const submitErrorKey = (error: unknown): SubmitErrorKey => {
   if (typeof message === 'string' && message.includes('must be a JPG')) return 'fileContent';
   return SUBMIT_ERRORS[error.response.status] ?? 'generic';
 };
+
+/** Why POST /client/applications/:id/response failed, as an `applications` `errors.*` key. */
+export const respondErrorKey = (error: unknown) => {
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  if (status === 404) return 'gone';
+  if (status === 409) return 'conflict';
+  if (status === 413) return 'tooLarge';
+  if (status === 429) return 'tooMany';
+  if (status === 400) return 'rejected';
+  return 'generic';
+};

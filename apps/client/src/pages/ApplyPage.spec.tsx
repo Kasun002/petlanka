@@ -25,6 +25,7 @@ describe('apply flow', () => {
       id: 'a', number: 'PL-APP-2026-00001', status: 'PENDING', pet: { id: 'p', name: 'Milo', species: 'Dog' },
       licenceType: 'THREE_YEAR', fee: 4050, paymentMethod: 'CARD', mockPayment: true,
       paidAt: '2026-01-01', submittedAt: '2026-01-01', updatedAt: '2026-01-01', documents: [],
+      decidedAt: null, rejectionReason: null, infoRequests: [],
     });
     const user = userEvent.setup({ applyAccept: false });
     renderPage();

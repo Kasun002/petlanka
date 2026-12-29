@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios';
 import api from './client';
-import { submitApplication } from './applications';
+import { respondToRequest, submitApplication } from './applications';
 import { setupInterceptors } from '../../interceptors/auth.interceptor';
 import { refreshTokens } from './auth';
 
@@ -40,4 +40,21 @@ it('sends multipart, and resends the same submission after a token refresh', asy
     expect(config.headers.getContentType()).toBe('multipart/form-data');
   }
   expect(sent[1]?.headers.Authorization).toBe('Bearer new');
+});
+
+it('sends a response as multipart, one answers field per question and one file per code', async () => {
+  let sent: InternalAxiosRequestConfig | undefined;
+  api.defaults.adapter = async (config) => {
+    sent = config;
+    return { data: {}, status: 200, statusText: '', headers: {}, config };
+  };
+
+  await respondToRequest('a1', { requestId: 'r1', answers: ['one', 'two'] }, { ADDRESS_PROOF: file });
+
+  const body = sent?.data as FormData;
+  expect(sent?.url).toBe('/v1/client/applications/a1/response');
+  expect(body.get('requestId')).toBe('r1');
+  expect(body.getAll('answers')).toEqual(['one', 'two']);
+  expect((body.get('ADDRESS_PROOF') as File).name).toBe('v.pdf');
+  expect(sent?.headers.getContentType()).toBe('multipart/form-data');
 });
