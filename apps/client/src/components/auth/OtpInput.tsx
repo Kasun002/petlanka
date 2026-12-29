@@ -21,7 +21,7 @@ export default function OtpInput({ value, onChange }: Props) {
   };
 
   return (
-    <div className="flex gap-3 justify-center">
+    <div className="flex gap-2 sm:gap-3 justify-center">
       {Array.from({ length: 6 }, (_, i) => (
         <input
           key={i}
@@ -32,7 +32,7 @@ export default function OtpInput({ value, onChange }: Props) {
           value={value[i] ?? ''}
           onChange={(e) => handleChange(i, e.target.value)}
           onKeyDown={(e) => handleKeyDown(i, e)}
-          className="w-12 h-14 text-center text-xl font-semibold border-2 border-gray-200 rounded-xl focus:border-primary focus:outline-none"
+          className="flex-1 min-w-0 max-w-12 h-14 text-center text-xl font-semibold border-2 border-gray-200 rounded-xl focus:border-primary focus:outline-none"
         />
       ))}
     </div>

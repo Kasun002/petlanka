@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { OtpIdentifierType, OtpVerifyRouteState } from '@petlanka/types';
-import { SL_PHONE_REGEX, SL_PHONE_REGEX_MESSAGE } from '@petlanka/types';
+import { SL_PHONE_REGEX } from '@petlanka/types';
 import PhoneInput from '../../components/auth/PhoneInput';
 import FormField from '../../components/ui/FormField';
 import { requestOtp } from '../../services/api/auth';
@@ -18,6 +18,9 @@ const INPUT_CLS = 'w-full border-2 border-gray-200 rounded-xl px-3 py-3 text-sm 
 export default function LoginPage() {
   const navigate = useNavigate();
   const { t } = useTranslation('auth');
+  // Guests who chose "Sign Up" verify an identifier first; new users then continue to /register.
+  const isSignup = (useLocation().state as { signup?: boolean } | null)?.signup === true;
+  const heading = isSignup ? 'signup' : 'login';
   const [identifierType, setIdentifierType] = useState<OtpIdentifierType>('phone');
   const [apiError, setApiError] = useState('');
 
@@ -46,8 +49,8 @@ export default function LoginPage() {
     <div className="min-h-screen bg-surface flex flex-col items-center justify-center px-6">
       <div className="w-full max-w-sm space-y-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('login.title')}</h1>
-          <p className="mt-1 text-sm text-gray-500">{t('login.subtitle')}</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t(`${heading}.title`)}</h1>
+          <p className="mt-1 text-sm text-gray-500">{t(`${heading}.subtitle`)}</p>
         </div>
 
         <div className="flex rounded-xl border-2 border-gray-200 overflow-hidden">
@@ -73,7 +76,7 @@ export default function LoginPage() {
                 control={control}
                 rules={{
                   required: t('login.phoneRequired'),
-                  validate: (v) => SL_PHONE_REGEX.test(v) || SL_PHONE_REGEX_MESSAGE,
+                  validate: (v) => SL_PHONE_REGEX.test(v) || t('login.phoneInvalid'),
                 }}
                 render={({ field }) => (
                   <PhoneInput value={field.value} onChange={field.onChange} />

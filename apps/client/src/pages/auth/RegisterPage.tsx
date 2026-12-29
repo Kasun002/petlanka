@@ -1,18 +1,17 @@
 import { useForm, Controller } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { NIC_REGEX, NIC_REGEX_MESSAGE, SL_PHONE_REGEX, SL_PHONE_REGEX_MESSAGE } from '@petlanka/types';
+import { NIC_REGEX, type OtpVerifyRouteState } from '@petlanka/types';
 import AddressFields, { type AddressValue } from '../../components/auth/AddressFields';
 import TermsCheckbox from '../../components/auth/TermsCheckbox';
-import PhoneInput from '../../components/auth/PhoneInput';
+import { validateAddress } from '../../components/auth/validateAddress';
 import FormField from '../../components/ui/FormField';
 import { registerClient } from '../../services/api/auth';
+import { isNicInUse } from '../../services/api/errors';
 
 interface RegisterForm {
   fullName: string;
   nic: string;
-  phone: string;
-  email: string;
   address: AddressValue;
   terms: boolean;
 }
@@ -23,6 +22,9 @@ const INPUT_CLS = 'w-full border-2 border-gray-200 rounded-xl px-3 py-3 text-sm 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const { t } = useTranslation('auth');
+  const { t: tProfile } = useTranslation('profile');
+  // The identifier just verified by OTP; read-only and not part of the register body.
+  const identity = useLocation().state as OtpVerifyRouteState | null;
 
   const {
     register,
@@ -34,8 +36,6 @@ export default function RegisterPage() {
     defaultValues: {
       fullName: '',
       nic: '',
-      phone: '',
-      email: '',
       address: EMPTY_ADDRESS,
       terms: false,
     },
@@ -45,8 +45,9 @@ export default function RegisterPage() {
     try {
       await registerClient({ fullName, nic, ...address });
       navigate('/home', { replace: true });
-    } catch {
-      setError('root', { message: t('register.failed') });
+    } catch (error) {
+      if (isNicInUse(error)) setError('nic', { message: t('register.nicInUse') });
+      else setError('root', { message: t('register.failed') });
     }
   });
 
@@ -78,49 +79,23 @@ export default function RegisterPage() {
               className={INPUT_CLS}
               {...register('nic', {
                 required: t('register.nicRequired'),
-                pattern: { value: NIC_REGEX, message: NIC_REGEX_MESSAGE },
+                pattern: { value: NIC_REGEX, message: t('register.nicInvalid') },
               })}
             />
           </FormField>
 
-          <FormField error={errors.phone?.message}>
-            <Controller
-              name="phone"
-              control={control}
-              rules={{
-                required: t('register.phoneRequired'),
-                validate: (v) => SL_PHONE_REGEX.test(v) || SL_PHONE_REGEX_MESSAGE,
-              }}
-              render={({ field }) => (
-                <PhoneInput value={field.value} onChange={field.onChange} />
-              )}
-            />
-          </FormField>
-
-          <FormField error={errors.email?.message}>
-            <input
-              type="email"
-              placeholder={t('register.emailOptional')}
-              className={INPUT_CLS}
-              {...register('email', {
-                pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t('login.emailRequired') },
-              })}
-            />
-          </FormField>
+          {identity && (
+            <label className="block text-xs text-muted">
+              {tProfile(identity.type)}
+              <input value={identity.identifier} readOnly className={`${INPUT_CLS} mt-1 text-muted`} />
+            </label>
+          )}
 
           <FormField error={errors.address?.city?.message ?? errors.address?.province?.message ?? errors.address?.streetAddress?.message}>
             <Controller
               name="address"
               control={control}
-              rules={{
-                validate: (v) => {
-                  if (!v.province) return t('register.provinceRequired');
-                  if (!v.district) return t('register.districtRequired');
-                  if (!v.city) return t('register.cityRequired');
-                  if (!v.streetAddress) return t('register.streetRequired');
-                  return true;
-                },
-              }}
+              rules={{ validate: validateAddress(t) }}
               render={({ field }) => (
                 <AddressFields value={field.value} onChange={field.onChange} />
               )}

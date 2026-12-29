@@ -1,76 +1,115 @@
 import { useForm, Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { UserProfile } from '../../types/profile';
+import { NIC_REGEX, type ClientProfile, type UpdateClientProfileRequest } from '@petlanka/types';
 import FormField from '../ui/FormField';
-import AddressFields from '../auth/AddressFields';
+import AddressFields, { type AddressValue } from '../auth/AddressFields';
+import { validateAddress } from '../auth/validateAddress';
+import { isNicInUse } from '../../services/api/errors';
 
 interface Props {
-  defaultValues: UserProfile;
-  onSave: (data: UserProfile) => void;
-  onCancel: () => void;
-  isSaving: boolean;
+  profile: ClientProfile;
+  onSave: (update: UpdateClientProfileRequest) => Promise<void>;
+  onDone: () => void;
 }
 
-const INPUT_CLS = 'w-full border-2 border-gray-200 rounded-xl px-3 py-3 text-sm focus:border-primary focus:outline-none';
+interface EditForm {
+  fullName: string;
+  nic: string;
+  address: AddressValue;
+}
 
-export default function ProfileEditForm({ defaultValues, onSave, onCancel, isSaving }: Readonly<Props>) {
+const INPUT_CLS = 'mt-1 w-full border-2 border-gray-200 rounded-xl px-3 py-3 text-sm text-gray-900 bg-white focus:border-primary focus:outline-none read-only:bg-surface read-only:text-muted';
+const LABEL_CLS = 'block text-xs text-muted';
+
+export default function ProfileEditForm({ profile, onSave, onDone }: Readonly<Props>) {
   const { t } = useTranslation('profile');
-  const { register, handleSubmit, control, formState: { errors } } = useForm<UserProfile>({ defaultValues });
+  const { t: tAuth } = useTranslation('auth');
+  const { register, handleSubmit, control, setError, formState: { errors, isSubmitting } } = useForm<EditForm>({
+    defaultValues: {
+      fullName: profile.fullName ?? '',
+      nic: profile.nic ?? '',
+      address: {
+        province: profile.province ?? '',
+        district: profile.district ?? '',
+        city: profile.city ?? '',
+        streetAddress: profile.streetAddress ?? '',
+      },
+    },
+  });
+
+  // phone and email are login identifiers: shown, never sent.
+  const onSubmit = handleSubmit(async ({ fullName, nic, address }) => {
+    try {
+      await onSave({ fullName, nic, ...address });
+      onDone();
+    } catch (error) {
+      if (isNicInUse(error)) setError('nic', { message: tAuth('register.nicInUse') });
+      else setError('root', { message: t('saveFailed') });
+    }
+  });
 
   return (
-    <form onSubmit={handleSubmit(onSave)} className="space-y-3">
+    <form onSubmit={onSubmit} className="space-y-3 md:max-w-[620px]" noValidate>
       <FormField error={errors.fullName?.message}>
-        <input
-          type="text"
-          placeholder={t('fullName')}
-          className={INPUT_CLS}
-          {...register('fullName', { required: `${t('fullName')} is required` })}
-        />
+        <label className={LABEL_CLS}>
+          {t('fullName')}
+          <input
+            type="text"
+            className={INPUT_CLS}
+            {...register('fullName', {
+              required: tAuth('register.fullNameRequired'),
+              minLength: { value: 2, message: tAuth('register.fullNameMin') },
+            })}
+          />
+        </label>
       </FormField>
 
-      <FormField>
-        <input type="text" value={defaultValues.nic} readOnly className={`${INPUT_CLS} bg-surface text-muted cursor-not-allowed`} />
+      <FormField error={errors.nic?.message}>
+        <label className={LABEL_CLS}>
+          {t('nic')}
+          <input
+            type="text"
+            className={INPUT_CLS}
+            {...register('nic', {
+              required: tAuth('register.nicRequired'),
+              pattern: { value: NIC_REGEX, message: tAuth('register.nicInvalid') },
+            })}
+          />
+        </label>
       </FormField>
 
-      <FormField>
-        <input type="tel" value={defaultValues.phone} readOnly className={`${INPUT_CLS} bg-surface text-muted cursor-not-allowed`} />
-      </FormField>
+      {(['phone', 'email'] as const).map((key) => profile[key] && (
+        <label key={key} className={LABEL_CLS}>
+          {t(key)}
+          <input value={profile[key]} readOnly className={INPUT_CLS} />
+        </label>
+      ))}
 
-      <FormField error={errors.email?.message}>
-        <input
-          type="email"
-          placeholder={t('email')}
-          className={INPUT_CLS}
-          {...register('email', {
-            pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email' },
-          })}
-        />
-      </FormField>
-
-      <FormField>
+      <FormField error={errors.address?.message}>
         <Controller
           name="address"
           control={control}
-          render={({ field }) => (
-            <AddressFields value={field.value} onChange={field.onChange} />
-          )}
+          rules={{ validate: validateAddress(tAuth) }}
+          render={({ field }) => <AddressFields value={field.value} onChange={field.onChange} />}
         />
       </FormField>
+
+      {errors.root && <p role="alert" className="text-sm text-red-500">{errors.root.message}</p>}
 
       <div className="flex gap-3 pt-2">
         <button
           type="button"
-          onClick={onCancel}
+          onClick={onDone}
           className="flex-1 border-2 border-gray-200 text-gray-700 py-4 rounded-2xl text-base font-semibold hover:border-gray-300 transition-colors"
         >
           {t('cancel')}
         </button>
         <button
           type="submit"
-          disabled={isSaving}
+          disabled={isSubmitting}
           className="flex-1 bg-primary text-white py-4 rounded-2xl text-base font-semibold hover:bg-primary-dark disabled:opacity-60 transition-colors"
         >
-          {isSaving ? t('saving') : t('save')}
+          {isSubmitting ? t('saving') : t('save')}
         </button>
       </div>
     </form>

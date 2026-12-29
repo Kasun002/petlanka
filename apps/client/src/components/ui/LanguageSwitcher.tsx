@@ -1,28 +1,42 @@
 import { useTranslation } from 'react-i18next';
 
 const LANGS = [
-  { code: 'en', label: 'EN' },
-  { code: 'si', label: 'සි' },
-  { code: 'ta', label: 'த' },
+  { code: 'si', short: 'සි', full: 'සිංහල' },
+  { code: 'ta', short: 'த', full: 'தமிழ்' },
+  { code: 'en', short: 'EN', full: 'English' },
 ];
 
-export default function LanguageSwitcher() {
+const VARIANTS = {
+  compact: {
+    wrap: 'flex gap-0.5 bg-surface p-[3px] rounded-lg text-[11.5px] font-bold',
+    on: 'px-2 py-[5px] rounded-md bg-white text-primary',
+    off: 'px-2 py-[5px] text-muted',
+  },
+  full: {
+    wrap: 'flex gap-2 text-[13px] font-semibold',
+    on: 'flex-1 h-10 rounded-[10px] border-[1.5px] border-primary bg-primary text-white',
+    off: 'flex-1 h-10 rounded-[10px] border-[1.5px] border-black/[0.14] bg-white text-[#6E6A5F]',
+  },
+};
+
+export default function LanguageSwitcher({ variant = 'compact' }: Readonly<{ variant?: keyof typeof VARIANTS }>) {
   const { i18n } = useTranslation();
   const change = (code: string) => {
     i18n.changeLanguage(code);
     document.documentElement.lang = code;
   };
+  const cls = VARIANTS[variant];
   return (
-    <div className="flex gap-0.5 bg-surface p-[3px] rounded-lg text-[11.5px] font-bold">
-      {LANGS.map(({ code, label }) => (
+    <div className={cls.wrap}>
+      {LANGS.map(({ code, short, full }) => (
         <button
           key={code}
+          type="button"
           onClick={() => change(code)}
-          className={i18n.resolvedLanguage === code
-            ? 'px-2 py-[5px] rounded-md bg-white text-primary'
-            : 'px-2 py-[5px] text-muted'}
+          aria-pressed={i18n.resolvedLanguage === code}
+          className={i18n.resolvedLanguage === code ? cls.on : cls.off}
         >
-          {label}
+          {variant === 'full' ? full : short}
         </button>
       ))}
     </div>
