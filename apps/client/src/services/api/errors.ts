@@ -1,0 +1,4 @@
+import { isAxiosError } from 'axios';
+
+/** 409 on register or PATCH /me: the NIC belongs to another account. */
+export const isNicInUse = (error: unknown) => isAxiosError(error) && error.response?.status === 409;

@@ -19,5 +19,9 @@ export const registerClient = (body: {
 export const refreshTokens = (refreshToken: string) =>
   api.post<AuthTokens>('/v1/client/auth/refresh', { refreshToken }).then((r) => r.data);
 
-export const logout = (refreshToken: string) =>
-  api.post('/v1/client/auth/logout', { refreshToken });
+// The token is read when the request is sent: if a 401 forces a refresh first, the retry revokes the new one.
+export const logout = () =>
+  api.post('/v1/client/auth/logout', undefined, {
+    headers: { 'Content-Type': 'application/json' },
+    transformRequest: () => JSON.stringify({ refreshToken: localStorage.getItem('refreshToken') }),
+  });

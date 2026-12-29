@@ -1,17 +1,20 @@
 import { useRef, useState } from 'react';
-import { Outlet, NavLink } from 'react-router-dom';
+import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { useLoadClientProfile } from '../hooks/useClientProfile';
+import { getInitials } from '../components/profile/getInitials';
 import LanguageSwitcher from '../components/ui/LanguageSwitcher';
 import NotificationPanel from '../components/notifications/NotificationPanel';
 import notificationsData from '../data/notifications.json';
 import type { ClientNotification } from '../types/notification';
 
 export default function AppShell() {
-  useAuth();
+  const { user } = useAuth();
   const { t } = useTranslation('shell');
-  // ponytail: replace with user.fullName from /me when endpoint exists
-  const name = 'there';
+  const onProfile = useLocation().pathname === '/profile'; // design: Profile has no mobile header
+  const profileState = useLoadClientProfile(!!user);
+  const name = profileState.profile?.fullName;
 
   const [notifs, setNotifs] = useState<ClientNotification[]>(notificationsData as ClientNotification[]);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -79,15 +82,15 @@ export default function AppShell() {
   return (
     <div className="min-h-screen bg-surface flex flex-col font-body">
       {/* Mobile top header */}
-      <header className="md:hidden bg-primary rounded-b-[22px] px-[22px] pt-[22px] pb-4 flex-shrink-0">
+      {!onProfile && <header className="md:hidden bg-primary rounded-b-[22px] px-[22px] pt-[22px] pb-4 flex-shrink-0">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-[12.5px] text-white/75 mb-0.5">{t('header.greeting')}</p>
-            <h1 className="text-[20px] font-bold text-white font-display">{name}</h1>
+            {name && <h1 className="text-[20px] font-bold text-white font-display break-words">{name}</h1>}
           </div>
           {bellButton('#fff', 'bg-white/[0.14]')}
         </div>
-      </header>
+      </header>}
 
       {/* Desktop top nav */}
       <header className="hidden md:flex h-[72px] bg-white border-b border-black/[0.08] px-10 items-center justify-between flex-shrink-0">
@@ -118,15 +121,17 @@ export default function AppShell() {
         <div className="flex items-center gap-3.5">
           <LanguageSwitcher />
           {bellButton('#0F7A63', 'bg-white border border-black/[0.1] shadow-sm hover:bg-surface')}
-          <div className="w-[38px] h-[38px] rounded-[10px] bg-primary flex items-center justify-center text-white font-bold text-[13px]">
-            KP
-          </div>
+          {name && (
+            <div aria-hidden="true" className="w-[38px] h-[38px] rounded-[10px] bg-primary flex items-center justify-center text-white font-bold text-[13px]">
+              {getInitials(name)}
+            </div>
+          )}
         </div>
       </header>
 
       {/* Page content */}
       <main className="flex-1 overflow-y-auto pb-[72px] md:pb-0">
-        <Outlet />
+        <Outlet context={profileState} />
       </main>
 
       {/* Mobile bottom tab bar */}
