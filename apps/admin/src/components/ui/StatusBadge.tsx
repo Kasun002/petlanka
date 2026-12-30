@@ -24,7 +24,7 @@ export default function StatusBadge({ status, label }: Readonly<Props>) {
   return (
     <span
       style={{ background: bg, color }}
-      className="inline-block text-[10.5px] font-bold px-2 py-0.5 rounded-[6px]"
+      className="inline-block text-[10.5px] font-bold uppercase whitespace-nowrap px-2 py-0.5 rounded-[6px]"
     >
       {label ?? t(`status.${status}`, { defaultValue: status })}
     </span>

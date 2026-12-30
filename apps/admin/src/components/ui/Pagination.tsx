@@ -26,13 +26,14 @@ export default function Pagination({ total, perPage, current, onChange }: Readon
   const btn = 'w-8 h-8 rounded-lg text-[12.5px] font-medium flex items-center justify-center transition-colors';
 
   return (
-    <div className="flex items-center justify-between px-5 py-3.5 border-t border-black/[0.06]">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-black/[0.06]">
       <p className="text-[12px] text-muted">
         {t('pagination.range', { from: (current - 1) * perPage + 1, to: Math.min(current * perPage, total), total })}
       </p>
       <div className="flex items-center gap-1">
         <button
           onClick={() => onChange(current - 1)}
+          aria-label={t('pagination.previous')}
           disabled={current === 1}
           className={`${btn} ${current === 1 ? 'text-muted cursor-not-allowed' : 'text-gray-700 hover:bg-surface'}`}
         >
@@ -47,6 +48,7 @@ export default function Pagination({ total, perPage, current, onChange }: Readon
             <button
               key={p}
               onClick={() => onChange(p as number)}
+              aria-current={p === current ? 'page' : undefined}
               className={`${btn} ${p === current ? 'bg-primary text-white' : 'text-gray-700 hover:bg-surface'}`}
             >
               {p}
@@ -55,6 +57,7 @@ export default function Pagination({ total, perPage, current, onChange }: Readon
         )}
         <button
           onClick={() => onChange(current + 1)}
+          aria-label={t('pagination.next')}
           disabled={current === totalPages}
           className={`${btn} ${current === totalPages ? 'text-muted cursor-not-allowed' : 'text-gray-700 hover:bg-surface'}`}
         >

@@ -1,14 +1,22 @@
 {
   "title": "Reports",
-  "summary": "Summary",
+  "summary": {
+    "total": "Total applications",
+    "approved": "Approved",
+    "processing": "Avg. processing time",
+    "revenueYtd": "Revenue this year"
+  },
   "monthly": {
     "title": "Applications by Month",
     "applications": "Applications",
-    "approved": "Approved"
+    "approved": "Approved",
+    "empty": "No applications in the last six months."
   },
   "byDistrict": {
     "title": "By District",
-    "district": "District",
-    "count": "Applications"
-  }
+    "empty": "No applications yet."
+  },
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days",
+  "loadError": "Could not load reports. Please try again."
 }

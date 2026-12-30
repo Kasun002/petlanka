@@ -19,6 +19,8 @@
     "invalidEmail": "Enter a valid email address"
   },
   "pagination": {
-    "range": "{{from}}–{{to}} of {{total}}"
+    "range": "{{from}}–{{to}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page"
   }
 }

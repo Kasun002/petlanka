@@ -1,5 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
-import { ASSIGN_ROLES, MANAGE_USERS_ROLES } from '@petlanka/types';
+import { ASSIGN_ROLES, MANAGE_USERS_ROLES, OWNER_ROLES, REPORT_ROLES } from '@petlanka/types';
 import AdminShell from '../layouts/AdminShell';
 import AuthRoute from '../routes/AuthRoute';
 import GuestRoute from '../routes/GuestRoute';
@@ -27,8 +27,8 @@ export default function App(): React.JSX.Element {
         <Route path="/applications/:id/request-info" element={<AuthRoute><RequestInfoPage /></AuthRoute>} />
         <Route path="/pets"             element={<AuthRoute><PetRegistryPage /></AuthRoute>} />
         <Route path="/pets/:id"         element={<AuthRoute><PetDetailPage /></AuthRoute>} />
-        <Route path="/owners"           element={<AuthRoute><OwnersPage /></AuthRoute>} />
-        <Route path="/reports"          element={<AuthRoute><ReportsPage /></AuthRoute>} />
+        <Route path="/owners"           element={<AuthRoute roles={OWNER_ROLES}><OwnersPage /></AuthRoute>} />
+        <Route path="/reports"          element={<AuthRoute roles={REPORT_ROLES}><ReportsPage /></AuthRoute>} />
         <Route path="/assign"           element={<AuthRoute roles={ASSIGN_ROLES}><AssignPage /></AuthRoute>} />
         <Route path="/users"            element={<AuthRoute roles={MANAGE_USERS_ROLES}><UsersPage /></AuthRoute>} />
         <Route path="/settings"         element={<AuthRoute><SettingsPage /></AuthRoute>} />

@@ -1,7 +1,4 @@
-import { ASSIGN_ROLES, MANAGE_USERS_ROLES, type RoleName } from '@petlanka/types';
-import dashboardData from '../../data/dashboard.json';
-
-const { navBadges } = dashboardData;
+import { ASSIGN_ROLES, MANAGE_USERS_ROLES, OWNER_ROLES, REPORT_ROLES, type RoleName } from '@petlanka/types';
 
 export type NavItem = { to: string; labelKey: string; badge?: number; badgeClass?: string; roles?: readonly RoleName[]; icon: React.ReactNode };
 export type NavGroup = { headingKey?: string; items: NavItem[] };
@@ -20,7 +17,7 @@ export const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        to: '/applications', labelKey: 'nav.applications', badge: navBadges.applications,
+        to: '/applications', labelKey: 'nav.applications',
         icon: (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="block flex-shrink-0">
             <path d="M4 15 7 5h10l3 10" /><path d="M4 15v5a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 20v-5" />
@@ -38,7 +35,7 @@ export const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        to: '/owners', labelKey: 'nav.owners',
+        to: '/owners', labelKey: 'nav.owners', roles: OWNER_ROLES,
         icon: (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="block flex-shrink-0">
             <circle cx="9" cy="7" r="3.5" /><path d="M2 21c1-4 3.5-6 7-6s6 2 7 6" />
@@ -47,7 +44,7 @@ export const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        to: '/reports', labelKey: 'nav.reports',
+        to: '/reports', labelKey: 'nav.reports', roles: REPORT_ROLES,
         icon: (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="block flex-shrink-0">
             <path d="M4 20V12M9 20V6M14 20v-8M19 20v-5M4 20h15" />

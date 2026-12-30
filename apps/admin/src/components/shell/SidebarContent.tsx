@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import NavItemRow from './NavItemRow';
 import { NAV_GROUPS } from './navGroups';
 import { useAuth } from '../../context/AuthContext';
-import { useUnassignedCount } from '../../hooks/useUnassignedCount';
+import { useNavBadges } from '../../hooks/useNavBadges';
 import { hasRole } from '../../utils/roles';
 import { ASSIGN_ROLES } from '@petlanka/types';
 
@@ -14,12 +14,13 @@ interface Props {
 export default function SidebarContent({ onNavigate, onLogout }: Readonly<Props>) {
   const { t } = useTranslation('shell');
   const role = useAuth().user?.role;
-  const unassigned = useUnassignedCount(hasRole(role, ASSIGN_ROLES));
+  const badges = useNavBadges(hasRole(role, ASSIGN_ROLES));
+  const badgeFor: Record<string, number | undefined> = { '/applications': badges.applications, '/assign': badges.assign };
   const groups = NAV_GROUPS.map((group) => ({
     ...group,
     items: group.items
       .filter((item) => !item.roles || hasRole(role, item.roles))
-      .map((item) => (item.to === '/assign' && unassigned ? { ...item, badge: unassigned } : item)),
+      .map((item) => ({ ...item, badge: badgeFor[item.to] || undefined })),
   })).filter((group) => group.items.length > 0);
 
   return (
