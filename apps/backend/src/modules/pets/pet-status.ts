@@ -2,11 +2,11 @@ import type { PetStatus } from '@petlanka/types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const EXPIRING_DAYS = 30;
-const SRI_LANKA_OFFSET_MS = 330 * 60 * 1000;
+export const SRI_LANKA_OFFSET_MS = 330 * 60 * 1000;
 
 /** Today's date in Sri Lanka at UTC midnight, which is how Prisma reads `@db.Date` columns. */
-export const today = (): Date =>
-  new Date(new Date(Date.now() + SRI_LANKA_OFFSET_MS).toISOString().slice(0, 10));
+export const today = (now = new Date()): Date =>
+  new Date(new Date(now.getTime() + SRI_LANKA_OFFSET_MS).toISOString().slice(0, 10));
 
 const expiringLimit = (now: Date): Date => new Date(now.getTime() + EXPIRING_DAYS * DAY_MS);
 

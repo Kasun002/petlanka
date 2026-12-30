@@ -3,3 +3,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Design: admin table headers are capitals. */
+@layer base {
+  th {
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+}

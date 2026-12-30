@@ -13,3 +13,10 @@ export function formatDate(date: string, language?: string, withYear = true): st
   const locale = language === 'ta' ? 'ta-LK' : 'en-GB';
   return value.toLocaleDateString(locale, { day: '2-digit', month: 'short', year: withYear ? 'numeric' : undefined, timeZone });
 }
+
+/** `YYYY-MM` as a short month name in the UI language. */
+export function formatMonth(month: string, language?: string): string {
+  const value = new Date(`${month}-01T00:00:00Z`);
+  if (language === 'si') return SI_MONTHS[value.getUTCMonth()] ?? month;
+  return value.toLocaleDateString(language === 'ta' ? 'ta-LK' : 'en-GB', { month: 'short', timeZone: 'UTC' });
+}

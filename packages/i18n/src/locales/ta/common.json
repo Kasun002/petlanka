@@ -19,6 +19,8 @@
     "invalidEmail": "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்"
   },
   "pagination": {
-    "range": "{{total}} இல் {{from}}–{{to}}"
+    "range": "{{total}} இல் {{from}}–{{to}}",
+    "previous": "முந்தைய பக்கம்",
+    "next": "அடுத்த பக்கம்"
   }
 }

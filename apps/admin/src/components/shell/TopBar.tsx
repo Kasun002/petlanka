@@ -55,11 +55,11 @@ export default function TopBar({ onOpenMenu }: Readonly<Props>) {
       </button>
 
       {/* Page title */}
-      <h1 className="text-[16px] lg:text-[18px] font-bold font-display flex-1 truncate">{pageTitle}</h1>
+      <h1 className="text-[14px] sm:text-[16px] lg:text-[18px] leading-tight font-bold font-display flex-1 min-w-0 [overflow-wrap:anywhere]">{pageTitle}</h1>
 
-      {/* Desktop: search + lang */}
+      {/* Desktop: search + lang. Search and name wait for xl so long titles fit. */}
       <div className="hidden lg:flex items-center gap-4">
-        <div className="relative">
+        <div className="relative hidden xl:block">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 block" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9A968A" strokeWidth="2" strokeLinecap="round">
             <circle cx="11" cy="11" r="7" /><path d="m21 21-4-4" />
           </svg>
@@ -83,7 +83,7 @@ export default function TopBar({ onOpenMenu }: Readonly<Props>) {
           <div className="w-9 h-9 lg:w-[38px] lg:h-[38px] rounded-[10px] bg-primary-dark flex items-center justify-center text-white font-bold text-[12px] lg:text-[13px] flex-shrink-0">
             {initials}
           </div>
-          <div className="hidden lg:block leading-tight">
+          <div className="hidden xl:block leading-tight">
             <p className="text-[13px] font-bold max-w-[180px] truncate">{displayName}</p>
             {role && (
               <span className="text-[9.5px] font-bold tracking-wide px-1.5 py-px rounded-[5px] bg-[#E3F2ED] text-primary-dark uppercase">

@@ -5,9 +5,17 @@
   "table": {
     "applicant": "Applicant",
     "pet": "Pet",
-    "type": "Type",
     "district": "District",
     "submitted": "Submitted",
     "status": "Status"
-  }
+  },
+  "stats": {
+    "pets": "Registered pets",
+    "licences": "Active licences",
+    "pending": "Pending applications",
+    "revenue": "Revenue this month"
+  },
+  "testData": "Test data: no money was taken",
+  "loadError": "Could not load the dashboard. Please try again.",
+  "empty": "No applications yet."
 }

@@ -1,18 +1,19 @@
 import { useTranslation } from 'react-i18next';
-import type { DistrictData } from '../../types/report';
+import type { AdminReport } from '@petlanka/types';
+import EmptyState from '../ui/EmptyState';
 
-interface Props { data: DistrictData[] }
+interface Props { data: AdminReport['byDistrict'] }
 
 export default function DistrictTable({ data }: Readonly<Props>) {
   const { t } = useTranslation('reports');
   const total = data.reduce((sum, d) => sum + d.count, 0);
-  const sorted = [...data].sort((a, b) => b.count - a.count);
 
   return (
     <div>
       <h3 className="text-[13.5px] font-bold mb-4">{t('byDistrict.title')}</h3>
+      {data.length === 0 && <EmptyState message={t('byDistrict.empty')} />}
       <div className="space-y-2.5">
-        {sorted.map((row) => {
+        {data.map((row) => {
           const pct = Math.round((row.count / total) * 100);
           return (
             <div key={row.district}>

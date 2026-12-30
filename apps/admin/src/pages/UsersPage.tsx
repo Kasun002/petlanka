@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { AdminAccount, CreatedAdminAccount } from '@petlanka/types';
 import { useAuth } from '../context/AuthContext';
 import { useAccounts } from '../hooks/useAccounts';
-import { ASSIGNMENTS_CHANGED_EVENT } from '../hooks/useUnassignedCount';
+import { ASSIGNMENTS_CHANGED_EVENT } from '../hooks/useNavBadges';
 import { setAccountActive } from '../services/api/adminUsers';
 import { userErrorKey } from '../utils/userErrorKey';
 import Card from '../components/ui/Card';

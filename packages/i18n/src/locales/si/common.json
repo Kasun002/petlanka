@@ -19,6 +19,8 @@
     "invalidEmail": "වලංගු විද්‍යුත් ලිපිනයක් ඇතුලත් කරන්න"
   },
   "pagination": {
-    "range": "{{total}} න් {{from}}–{{to}}"
+    "range": "{{total}} න් {{from}}–{{to}}",
+    "previous": "පෙර පිටුව",
+    "next": "ඊළඟ පිටුව"
   }
 }
