@@ -7,6 +7,8 @@ const mock = {
   user: {
     findFirst: jest.fn(),
     findUnique: jest.fn(),
+    findMany: jest.fn(),
+    count: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
     upsert: jest.fn(),
@@ -39,6 +41,7 @@ const mock = {
     count: jest.fn(),
     updateMany: jest.fn(),
     groupBy: jest.fn(),
+    aggregate: jest.fn(),
   },
   applicationDocument: {
     findFirst: jest.fn(),

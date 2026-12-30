@@ -6,6 +6,7 @@ export * from './application';
 export * from './application-review';
 export * from './auth';
 export * from './client';
+export * from './insights';
 export * from './pet';
 export * from './validation';
 

@@ -9,15 +9,29 @@ import { AdminApplicationsController } from './applications/admin-applications.c
 import { AdminUsersModule } from '../admin-users/admin-users.module';
 import { AdminUsersController } from './users/admin-users.controller';
 import { AdminAssignmentsController } from './assignments/admin-assignments.controller';
+import { InsightsModule } from '../insights/insights.module';
+import { AdminDashboardController } from './dashboard/admin-dashboard.controller';
+import { AdminOwnersController } from './owners/admin-owners.controller';
+import { AdminReportsController } from './reports/admin-reports.controller';
 
 @Module({
-  imports: [AdminHealthModule, AuthModule, PetsModule, ApplicationsModule, AdminUsersModule],
+  imports: [
+    AdminHealthModule,
+    AuthModule,
+    PetsModule,
+    ApplicationsModule,
+    AdminUsersModule,
+    InsightsModule,
+  ],
   controllers: [
     AdminAuthController,
     AdminPetsController,
     AdminApplicationsController,
     AdminUsersController,
     AdminAssignmentsController,
+    AdminDashboardController,
+    AdminOwnersController,
+    AdminReportsController,
   ],
 })
 export class AdminModule {}
