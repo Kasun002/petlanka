@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
 import type { AdminApplicationListItem } from '@petlanka/types';
 import { assignApplications } from '../services/api/assignments';
-import { ASSIGNMENTS_CHANGED_EVENT } from './useUnassignedCount';
+import { ASSIGNMENTS_CHANGED_EVENT } from './useNavBadges';
 
 export function useAssign() {
   const { t } = useTranslation('assign');
