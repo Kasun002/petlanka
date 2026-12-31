@@ -65,7 +65,7 @@
     "title": "Licence type",
     "ONE_YEAR": "1 year",
     "THREE_YEAR": "3 years",
-    "save": "Save 10%"
+    "save": "Save {{percent}}%"
   },
   "documents": {
     "title": "Documents uploaded",
@@ -118,6 +118,17 @@
     "rejected": "Please check the details and files, then try again.",
     "fileContent": "A file is not a real JPG, PNG or PDF (the photo must be JPG or PNG). Choose another file.",
     "network": "Could not reach the server. Check your connection and try again. Trying again will not submit twice.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "feeChanged": "The licence fee has changed. Check the new amount and submit again.",
+    "closedDistrict": "Applications are not open for your district."
+  },
+  "closed": {
+    "title": "Applications are not open",
+    "text": "Licence applications are not open for {{district}} at the moment. If you have moved, update the address in your profile.",
+    "profile": "Go to profile"
+  },
+  "fees": {
+    "loadError": "Could not load the licence fees.",
+    "retry": "Try again"
   }
 }

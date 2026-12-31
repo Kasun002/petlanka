@@ -1,35 +1,48 @@
 {
   "title": "Settings",
-  "tabs": {
-    "general": "General",
-    "fees": "Licence Fees",
-    "notifications": "Notifications"
-  },
+  "subtitle": "Application-wide configuration",
+  "readOnly": "Only a Super Admin can change these settings.",
+  "loadError": "Could not load the settings.",
+  "retry": "Try again",
+  "save": "Save changes",
+  "saving": "Saving…",
+  "cancel": "Cancel",
   "general": {
-    "title": "General Settings",
-    "orgName": "Organisation Name",
-    "orgNamePlaceholder": "Enter organisation name",
-    "contactEmail": "Contact Email",
-    "contactEmailPlaceholder": "Enter contact email",
-    "timezone": "Timezone",
-    "save": "Save Changes"
+    "title": "Organisation details",
+    "hint": "The client app shows these. Leave a contact field empty to hide it.",
+    "organisationName": "Organisation name",
+    "supportEmail": "Support email",
+    "supportPhone": "Support phone",
+    "officeHours": "Office hours",
+    "orgNameRequired": "Enter the organisation name",
+    "emailInvalid": "Enter a valid email address",
+    "phoneInvalid": "Enter at least 7 digits; spaces, +, - and brackets are allowed"
+  },
+  "districts": {
+    "title": "Districts served",
+    "hint": "Applications can only be submitted for districts switched on here.",
+    "required": "Select at least one district"
   },
   "fees": {
-    "title": "Licence Fee Schedule",
-    "species": "Species",
-    "newFee": "New Registration (Rs.)",
-    "renewalFee": "Renewal (Rs.)",
-    "transferFee": "Transfer (Rs.)",
-    "save": "Save Fees"
+    "title": "Licence fee schedule",
+    "hint": "Whole rupees. A change applies to new applications only.",
+    "licence": "Licence type",
+    "sterilised": "Sterilised",
+    "fee": "Fee (Rs.)",
+    "ONE_YEAR": "1 year",
+    "THREE_YEAR": "3 years",
+    "yes": "Yes",
+    "no": "No",
+    "label": {
+      "sterilised": "Fee, {{licence}}, sterilised",
+      "unsterilised": "Fee, {{licence}}, not sterilised"
+    },
+    "invalid": "Enter a whole number from {{min}} to {{max}}"
   },
-  "notifications": {
-    "title": "Notification Settings",
-    "emailSection": "Email Notifications",
-    "smsSection": "SMS Notifications",
-    "onApproval": "On application approval",
-    "onRejection": "On application rejection",
-    "onExpiry": "Licence expiry reminder (30 days)",
-    "onAssign": "On request assignment",
-    "save": "Save Preferences"
+  "result": {
+    "saved": "Settings saved.",
+    "invalid": "Please check the values and try again.",
+    "forbidden": "You are not allowed to change these settings.",
+    "generic": "Could not save the settings. Please try again."
   }
 }

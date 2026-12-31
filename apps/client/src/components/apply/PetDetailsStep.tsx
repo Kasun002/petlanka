@@ -8,12 +8,14 @@ import type { PetForm } from './petForm';
 
 interface Props {
   form: UseFormReturn<PetForm>;
+  /** Whether the current fees are lower for a sterilised pet. */
+  sterilisedDiscount: boolean;
   photo: File | null;
   onPhoto: (file: File | null) => void;
   onNext: (values: PetForm) => void;
 }
 
-export default function PetDetailsStep({ form, photo, onPhoto, onNext }: Readonly<Props>) {
+export default function PetDetailsStep({ form, sterilisedDiscount, photo, onPhoto, onNext }: Readonly<Props>) {
   const { t } = useTranslation('apply');
   const name = useWatch({ control: form.control, name: 'name' });
   const profile = useClientProfile()?.profile;
@@ -37,7 +39,7 @@ export default function PetDetailsStep({ form, photo, onPhoto, onNext }: Readonl
             field={form.register('sterilised')}
             options={[{ value: 'true', label: t('pet.sterilised') }, { value: 'false', label: t('pet.notSterilised') }]}
           />
-          <p className="mt-1.5 text-[11.5px] text-muted leading-relaxed">{t('pet.sterilisedHint')}</p>
+          {sterilisedDiscount && <p className="mt-1.5 text-[11.5px] text-muted leading-relaxed">{t('pet.sterilisedHint')}</p>}
         </div>
       </div>
       <div className="space-y-3.5">

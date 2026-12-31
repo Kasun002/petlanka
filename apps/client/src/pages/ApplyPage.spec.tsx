@@ -4,6 +4,12 @@ import { MemoryRouter } from 'react-router-dom';
 import ApplyPage from './ApplyPage';
 import * as api from '../services/api/applications';
 import { fillDetails, pdf } from './applyTestUtils';
+import * as settingsApi from '../services/api/settings';
+import { appSettings } from '../test/settingsFixtures';
+
+vi.mock('../services/api/settings');
+
+beforeEach(() => vi.mocked(settingsApi.getSettings).mockResolvedValue(appSettings));
 
 vi.mock('../hooks/useClientProfile', () => ({ useClientProfile: () => ({ profile: null }) }));
 

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -6,8 +5,9 @@ import { useLoadClientProfile } from '../hooks/useClientProfile';
 import { getInitials } from '../components/profile/getInitials';
 import LanguageSwitcher from '../components/ui/LanguageSwitcher';
 import NotificationBell from '../components/notifications/NotificationBell';
-import notificationsData from '../data/notifications.json';
-import type { ClientNotification } from '../types/notification';
+import { NotificationsContext } from '../context/NotificationsContext';
+import { useNotifications } from '../hooks/useNotifications';
+import { useSettings } from '../hooks/useSettings';
 
 export default function AppShell() {
   const { user } = useAuth();
@@ -19,9 +19,9 @@ export default function AppShell() {
   const profileState = useLoadClientProfile(!!user);
   const name = profileState.profile?.fullName;
 
-  const [notifs, setNotifs] = useState<ClientNotification[]>(notificationsData as ClientNotification[]);
-  const markRead = (id: string) => setNotifs((prev) => prev.map((n) => n.id === id ? { ...n, read: true } : n));
-  const markAllRead = () => setNotifs((prev) => prev.map((n) => ({ ...n, read: true })));
+  const notifications = useNotifications(!!user, pathname);
+  const settings = useSettings(!!user);
+  const brand = settings.status === 'ready' ? settings.data.organisationName : 'PetLanka';
 
   const TABS = [
     {
@@ -49,9 +49,8 @@ export default function AppShell() {
     { to: '/profile', label: t('nav.profile') },
   ];
 
-  const bell = { notifications: notifs, onRead: markRead, onReadAll: markAllRead };
-
   return (
+    <NotificationsContext.Provider value={notifications}>
     <div className="min-h-screen bg-surface flex flex-col font-body">
       {/* Mobile top header */}
       {!noHeader && <header className="md:hidden bg-primary rounded-b-[22px] px-[22px] pt-[22px] pb-4 flex-shrink-0">
@@ -60,7 +59,7 @@ export default function AppShell() {
             <p className="text-[12.5px] text-white/75 mb-0.5">{t('header.greeting')}</p>
             {name && <h1 className="text-[20px] font-bold text-white font-display">{name}</h1>}
           </div>
-          <NotificationBell {...bell} stroke="#fff" className="bg-white/[0.14]" />
+          <NotificationBell stroke="#fff" className="bg-white/[0.14]" />
         </div>
       </header>}
 
@@ -74,7 +73,10 @@ export default function AppShell() {
                 <path d="M8.5 13.2c-2 .6-3.2 2.2-3 4 .2 1.8 1.8 2.8 3.5 2.2.9-.3 1.7-.3 2.6 0l.4.1c.9.3 1.7.3 2.6 0 1.7-.6 3.3-1.6 3.5-3.4.2-1.8-1-3.4-3-4-2.1-.6-4.5-.6-6.6 0Z" />
               </svg>
             </div>
-            <span className="font-display font-bold text-[15.5px] hidden lg:inline">PetLanka</span>
+            {/* The clamp needs its own element: a responsive display class on it would override the clamp. */}
+            <div className="hidden lg:block max-w-[180px]">
+              <span className="font-display font-bold text-[15.5px] leading-tight line-clamp-2 [overflow-wrap:anywhere]">{brand}</span>
+            </div>
           </div>
           <nav className="flex lg:gap-1">
             {NAV_LINKS.map((l) => (
@@ -92,7 +94,7 @@ export default function AppShell() {
         </div>
         <div className="flex items-center gap-2 lg:gap-3.5">
           <LanguageSwitcher />
-          <NotificationBell {...bell} stroke="#0F7A63" className="bg-white border border-black/[0.1] shadow-sm hover:bg-surface" />
+          <NotificationBell stroke="#0F7A63" className="bg-white border border-black/[0.1] shadow-sm hover:bg-surface" />
           {name && (
             <div aria-hidden="true" className="w-[38px] h-[38px] rounded-[10px] bg-primary flex items-center justify-center text-white font-bold text-[13px]">
               {getInitials(name)}
@@ -122,5 +124,6 @@ export default function AppShell() {
         ))}
       </nav>}
     </div>
+    </NotificationsContext.Provider>
   );
 }

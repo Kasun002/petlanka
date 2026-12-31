@@ -1,30 +1,34 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ClientNotification } from '../../types/notification';
+import { useNotificationsContext } from '../../context/NotificationsContext';
 import NotificationPanel from './NotificationPanel';
 
 interface Props {
-  notifications: ClientNotification[];
-  onRead: (id: string) => void;
-  onReadAll: () => void;
   stroke: string;
   className: string;
 }
 
 /** Each header has its own bell, so the panel's outside-click check must use that bell's ref and open state. */
-export default function NotificationBell({ notifications, onRead, onReadAll, stroke, className }: Readonly<Props>) {
+export default function NotificationBell({ stroke, className }: Readonly<Props>) {
   const { t } = useTranslation('shell');
   const [open, setOpen] = useState(false);
   const bellRef = useRef<HTMLButtonElement>(null);
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const notifications = useNotificationsContext();
+  if (!notifications) return null;
+  const unread = notifications.state.status === 'ready' ? notifications.state.data.unread : 0;
+  const toggle = () => {
+    if (!open) notifications.reload();
+    setOpen(!open);
+  };
 
   return (
-    <div className="relative">
+    <div className="relative flex-shrink-0">
       <button
+        type="button"
         ref={bellRef}
-        aria-label={t('notifications.title')}
+        aria-label={unread ? t('notifications.bellUnread', { count: unread }) : t('notifications.title')}
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         className={`w-10 h-10 md:w-[38px] md:h-[38px] rounded-xl md:rounded-[10px] flex items-center justify-center relative transition-colors ${className} ${open ? 'opacity-80' : ''}`}
       >
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="block">
@@ -32,19 +36,13 @@ export default function NotificationBell({ notifications, onRead, onReadAll, str
           <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
         </svg>
       </button>
-      {unreadCount > 0 && (
-        <span className="absolute -top-[4px] -right-[4px] min-w-[16px] h-[16px] px-[3px] rounded-full bg-orange text-white text-[9px] font-bold flex items-center justify-center leading-none pointer-events-none">
-          {unreadCount}
+      {unread > 0 && (
+        <span aria-hidden="true" className="absolute -top-[4px] -right-[4px] min-w-[16px] h-[16px] px-[3px] rounded-full bg-orange text-white text-[9px] font-bold flex items-center justify-center leading-none pointer-events-none">
+          {unread > 99 ? '99+' : unread}
         </span>
       )}
       {open && (
-        <NotificationPanel
-          notifications={notifications}
-          onRead={onRead}
-          onReadAll={onReadAll}
-          onClose={() => setOpen(false)}
-          anchorRef={bellRef}
-        />
+        <NotificationPanel notifications={notifications} onClose={() => setOpen(false)} anchorRef={bellRef} />
       )}
     </div>
   );

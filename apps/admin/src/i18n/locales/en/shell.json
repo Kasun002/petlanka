@@ -19,33 +19,54 @@
     "title": "Notifications",
     "markAllRead": "Mark all read",
     "empty": "No notifications",
-    "submitted": {
-      "title": "New application submitted",
-      "body": "A new application is waiting for review"
-    },
-    "unassigned": {
-      "title": "Request needs assignment",
-      "body": "A request is waiting to be assigned"
-    },
-    "expiring": {
-      "title": "Licence expiring soon",
-      "body": "A pet licence is due for renewal"
-    },
-    "approved": {
-      "title": "Application approved",
-      "body": "An application was approved"
-    },
-    "rejected": {
-      "title": "Application rejected",
-      "body": "An application was rejected — incomplete documents"
-    },
-    "assigned": {
-      "title": "Assignment completed",
-      "body": "A request was assigned to an officer"
-    },
+    "unread": "Unread",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "loading": "Loading…",
+    "loadError": "Could not load notifications.",
+    "retry": "Try again",
     "time": {
-      "minutes": "{{count}}m ago",
-      "hours": "{{count}}h ago"
+      "now": "Just now",
+      "minutes_one": "{{count}} minute ago",
+      "minutes_other": "{{count}} minutes ago",
+      "hours_one": "{{count}} hour ago",
+      "hours_other": "{{count}} hours ago",
+      "days_one": "{{count}} day ago",
+      "days_other": "{{count}} days ago"
+    },
+    "types": {
+      "APPLICATION_SUBMITTED": {
+        "title": "New application for {{pet}}",
+        "body": "{{number}} is waiting for review"
+      },
+      "INFO_REQUESTED": {
+        "title": "More information needed on {{pet}}'s application",
+        "body": "{{number}}: open it to respond"
+      },
+      "APPLICATION_APPROVED": {
+        "title": "{{pet}}'s licence was approved",
+        "body": "Application {{number}}"
+      },
+      "APPLICATION_REJECTED": {
+        "title": "{{pet}}'s application was rejected",
+        "body": "{{number}}: open it to see the reason"
+      },
+      "APPLICATION_CLOSED": {
+        "title": "{{pet}}'s application was closed",
+        "body": "{{number}}: the requested information was not sent in time"
+      },
+      "LICENCE_EXPIRING": {
+        "title": "{{pet}}'s licence expires soon",
+        "body": "Expires on {{date}}"
+      },
+      "APPLICATION_ASSIGNED": {
+        "title": "Application for {{pet}} assigned to you",
+        "body": "{{number}}"
+      },
+      "ASSIGNMENT_NEEDED": {
+        "title": "Application for {{pet}} needs assignment",
+        "body": "{{number}}"
+      }
     }
   }
 }

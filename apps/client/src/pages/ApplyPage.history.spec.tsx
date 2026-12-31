@@ -2,6 +2,12 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fillDetails, pdf, renderFromHome } from './applyTestUtils';
 import * as api from '../services/api/applications';
+import * as settingsApi from '../services/api/settings';
+import { appSettings } from '../test/settingsFixtures';
+
+vi.mock('../services/api/settings');
+
+beforeEach(() => vi.mocked(settingsApi.getSettings).mockResolvedValue(appSettings));
 
 vi.mock('../hooks/useClientProfile', () => ({ useClientProfile: () => ({ profile: null }) }));
 

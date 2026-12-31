@@ -5,5 +5,9 @@
   "viewAll": "View all",
   "notifications": "Notifications",
   "registerPet": "Register a new pet",
-  "registerPetSubtitle": "Get your cat or dog licensed"
+  "registerPetSubtitle": "Get your cat or dog licensed",
+  "help": {
+    "title": "Need help?",
+    "text": "Contact {{organisation}}."
+  }
 }

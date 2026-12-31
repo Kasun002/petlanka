@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { LicenceType, PaymentMethod } from '@petlanka/types';
+import type { LicenceFees, LicenceType, PaymentMethod } from '@petlanka/types';
 import LicenceTypeCard from './LicenceTypeCard';
 import DocumentRow from './DocumentRow';
 import PaymentMethodCard from './PaymentMethodCard';
@@ -10,6 +10,7 @@ import type { PetDetails } from './petForm';
 import type { Choices } from '../../hooks/useApplication';
 
 interface Props {
+  fees: LicenceFees;
   pet: PetDetails;
   choices: Choices;
   onChange: (change: Partial<Choices>) => void;
@@ -19,7 +20,7 @@ interface Props {
   onSubmit: () => void;
 }
 
-export default function PaymentStep({ pet, choices, onChange, isSubmitting, progress, error, onSubmit }: Readonly<Props>) {
+export default function PaymentStep({ fees, pet, choices, onChange, isSubmitting, progress, error, onSubmit }: Readonly<Props>) {
   const { t } = useTranslation('apply');
   const [missing, setMissing] = useState(false);
   const submit = () => (choices.vaccination ? onSubmit() : setMissing(true));
@@ -28,6 +29,7 @@ export default function PaymentStep({ pet, choices, onChange, isSubmitting, prog
     <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-5 lg:items-start">
       <div className="space-y-4">
         <LicenceTypeCard
+          fees={fees}
           value={choices.licenceType}
           sterilised={pet.sterilised}
           onChange={(licenceType: LicenceType) => onChange({ licenceType })}
@@ -43,7 +45,7 @@ export default function PaymentStep({ pet, choices, onChange, isSubmitting, prog
         </div>
         <PaymentMethodCard value={choices.paymentMethod} onChange={(paymentMethod: PaymentMethod) => onChange({ paymentMethod })} />
       </div>
-      <OrderSummary pet={pet} licenceType={choices.licenceType} isSubmitting={isSubmitting} progress={progress} error={error} onSubmit={submit} />
+      <OrderSummary fees={fees} pet={pet} licenceType={choices.licenceType} isSubmitting={isSubmitting} progress={progress} error={error} onSubmit={submit} />
     </div>
   );
 }
