@@ -32,7 +32,7 @@ test('every admin menu item loads real data; header search', async ({ browser, r
     console.log(item, '|', calls.filter((c) => !c.includes('notifications')).join(', '));
     await snap(page, `walk-${item.replace(/\W+/g, '-').toLowerCase()}`);
   }
-  const search = page.getByRole('banner').getByRole('textbox');
+  const search = page.getByRole('banner').getByRole('combobox');
   const url = page.url();
   calls.length = 0;
   await search.fill('Biscuit');

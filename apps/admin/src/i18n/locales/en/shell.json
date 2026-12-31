@@ -15,6 +15,12 @@
   "header": {
     "searchPlaceholder": "Search applications, pets, owners…"
   },
+  "search": {
+    "results": "Search results",
+    "loading": "Searching…",
+    "noResults": "No results found.",
+    "error": "Could not search. Try again."
+  },
   "notifications": {
     "title": "Notifications",
     "markAllRead": "Mark all read",

@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageButtons from './LanguageButtons';
 import NotificationBell from './NotificationBell';
+import GlobalSearch from '../search/GlobalSearch';
 import { useAuth } from '../../context/AuthContext';
 import { initials as toInitials } from '../../utils/initials';
 
@@ -59,15 +60,7 @@ export default function TopBar({ onOpenMenu }: Readonly<Props>) {
 
       {/* Desktop: search + lang. Search and name wait for xl so long titles fit. */}
       <div className="hidden lg:flex items-center gap-4">
-        <div className="relative hidden xl:block">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 block" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9A968A" strokeWidth="2" strokeLinecap="round">
-            <circle cx="11" cy="11" r="7" /><path d="m21 21-4-4" />
-          </svg>
-          <input
-            placeholder={t('header.searchPlaceholder')}
-            className="w-[260px] h-10 rounded-[10px] border border-black/[0.14] pl-9 pr-3.5 text-[13px] bg-surface focus:outline-none focus:border-primary"
-          />
-        </div>
+        <GlobalSearch />
         <LanguageButtons className="flex gap-0.5 bg-surface p-[3px] rounded-lg text-[11.5px] font-bold" buttonClassName="px-2 py-[5px]" />
       </div>
 

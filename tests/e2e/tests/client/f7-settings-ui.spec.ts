@@ -49,7 +49,7 @@ test('super admin saves in the UI, others read only, client shows it', async ({
   await page.getByLabel(t.general.supportPhone).fill('+94 11 000 0000');
   await page.getByLabel(t.general.officeHours).fill('Mon-Fri 9-4');
   await page.getByRole('button', { name: t.save }).click();
-  await expect(page.getByRole('status')).toHaveText(t.result.saved);
+  await expect(page.getByRole('status').filter({ hasText: /\S/ })).toHaveText(t.result.saved);
   await snap(page, 'settings-saved', true);
   await page.reload();
   await expect(name).toHaveValue('Qa Pet Licensing Council');
