@@ -1,6 +1,7 @@
 import { renameSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { adminLogin, adminUrl, clientLogin, clientUrl, out, storage } from './f2-pets.helpers';
+import { fixture } from './f2-bells.fixture';
 
 test.skip(!process.env['QA_F2'], 'needs the docker compose stack; set QA_F2=1');
 
@@ -24,6 +25,8 @@ test('walkthrough (video)', async ({ browser, request }) => {
     [kasun, staff],
   );
   const page: Page = await context.newPage();
+  // the bells at the end walk a fixed list, so item positions never depend on dev data
+  await fixture(page, ['/pets', '/applications', '/pets', '/applications', '/pets']);
   // pauses only so a person can follow the video
   const pause = () => page.waitForTimeout(1600);
   const go = async (url: string) => {
@@ -74,15 +77,15 @@ test('walkthrough (video)', async ({ browser, request }) => {
     await bell().click();
     await pause();
     if (item === 1) await panel.locator('div.border-b button').click();
-    await panel.locator('div.divide-y > button').nth(item).click();
+    await panel.locator('li > button').nth(item).click();
     await pause();
   }
   await page.evaluate(() => localStorage.setItem('petlanka_lang', 'en'));
   await go(`${adminUrl}/`);
   await bell().click();
   await pause();
-  await panel.locator('div.divide-y > button').nth(2).click();
-  await expect(page).toHaveURL(/\/pets$/);
+  await panel.locator('li > button').nth(2).click();
+  await expect(page).toHaveURL(/\/pets\/pet2$/);
   await pause();
   const video = page.video()!;
   await context.close();
