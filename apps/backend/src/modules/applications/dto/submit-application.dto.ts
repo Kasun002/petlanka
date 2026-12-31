@@ -1,8 +1,10 @@
-import { Transform, TransformFnParams } from 'class-transformer';
+import { Transform, TransformFnParams, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsIn,
+  IsInt,
   IsISO8601,
+  IsOptional,
   IsString,
   Length,
   Matches,
@@ -92,4 +94,9 @@ export class SubmitApplicationDto implements SubmitApplicationFields {
 
   @IsIn(PAYMENT_METHODS)
   paymentMethod!: PaymentMethod;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  expectedFee?: number;
 }

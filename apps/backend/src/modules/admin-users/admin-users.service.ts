@@ -17,6 +17,7 @@ import { randomBytes } from 'crypto';
 import type { Prisma } from '../../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { OPEN_STATUSES } from '../applications/application-scope';
+import { notifyUnassigned } from '../notifications/notify';
 import { containsText } from '../pets/contains-text';
 import { ADMIN_ACCOUNT_SELECT, toAdminAccount } from './admin-account.mapper';
 import { lockAsSuperAdmin } from './super-admin-lock';
@@ -104,6 +105,7 @@ export class AdminUsersService {
     id: string,
     prepare: (tx: Tx, current: { role: string }) => Promise<Prisma.AdminUpdateInput>,
   ): Promise<AdminAccount> {
+    let freed: { id: string }[] = [];
     const row = await this.asSuperAdmin(actorId, async (tx) => {
       const current = await tx.admin.findUnique({ where: { id }, select: { role: true } });
       if (!current) throw new NotFoundException('User not found');
@@ -111,13 +113,19 @@ export class AdminUsersService {
       const updated = await tx.admin.update({ where: { id }, data, select: ADMIN_ACCOUNT_SELECT });
       // after the account row is locked, so a concurrent assignment has either landed or will fail
       if (data.isActive === false) {
+        const open = { assigneeId: id, status: { in: OPEN_STATUSES } };
+        freed = (await tx.application.findMany({ where: open, select: { id: true } })) ?? [];
         await tx.application.updateMany({
-          where: { assigneeId: id, status: { in: OPEN_STATUSES } },
+          where: open,
           data: { assigneeId: null },
         });
       }
       return updated;
     });
+    await notifyUnassigned(
+      this.prisma,
+      freed.map((application) => application.id),
+    );
     return toAdminAccount(row);
   }
 

@@ -29,6 +29,7 @@ model User {
   refreshTokens RefreshToken[] @relation("UserRefreshTokens")
   pets          Pet[]
   applications  Application[]
+  notifications Notification[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -67,6 +68,7 @@ model Admin {
   decisions     Application[]  @relation("Decisions")
   assignments   Application[]  @relation("Assignments")
   infoRequests  InfoRequest[]
+  notifications Notification[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 }
@@ -127,7 +129,8 @@ model Pet {
   licenceIssuedAt  DateTime?    @db.Date
   licenceExpiresAt DateTime?    @db.Date
 
-  applications Application[]
+  applications  Application[]
+  notifications Notification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -187,6 +190,7 @@ model Application {
   rejectionReason String?
   reviewNotes     String?
   infoRequests    InfoRequest[]
+  notifications Notification[]
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
 
@@ -232,4 +236,54 @@ model InfoRequest {
 
   @@index([applicationId])
   @@index([createdById])
+}
+
+enum NotificationType {
+  APPLICATION_SUBMITTED
+  INFO_REQUESTED
+  APPLICATION_APPROVED
+  APPLICATION_REJECTED
+  APPLICATION_CLOSED
+  LICENCE_EXPIRING
+  APPLICATION_ASSIGNED
+  ASSIGNMENT_NEEDED
+}
+
+// in-app only; exactly one of userId and adminId is set
+model Notification {
+  id            String           @id @default(cuid())
+  userId        String?
+  user          User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  adminId       String?
+  admin         Admin?           @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  type          NotificationType
+  applicationId String?
+  application   Application?     @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  petId         String
+  pet           Pet              @relation(fields: [petId], references: [id], onDelete: Cascade)
+  // recipient and event, so one event is stored once
+  dedupeKey     String           @unique
+  readAt        DateTime?
+  createdAt     DateTime         @default(now())
+
+  @@index([userId, createdAt])
+  @@index([adminId, createdAt])
+  @@index([applicationId])
+  @@index([petId])
+}
+
+// a single row (id 1); the defaults apply while it does not exist
+model Setting {
+  id                       Int      @id @default(1)
+  organisationName         String
+  supportEmail             String
+  supportPhone             String
+  officeHours              String
+  districts                String[]
+  feeOneYearSterilised     Int
+  feeOneYearUnsterilised   Int
+  feeThreeYearSterilised   Int
+  feeThreeYearUnsterilised Int
+  updatedById              String
+  updatedAt                DateTime @updatedAt
 }

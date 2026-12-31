@@ -10,6 +10,10 @@ import { PetsModule } from '../pets/pets.module';
 import { ClientPetsController } from './pets/client-pets.controller';
 import { ApplicationsModule } from '../applications/applications.module';
 import { ClientApplicationsController } from './applications/client-applications.controller';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { ClientNotificationsController } from './notifications/client-notifications.controller';
+import { SettingsModule } from '../settings/settings.module';
+import { ClientSettingsController } from './settings/client-settings.controller';
 
 @Module({
   imports: [
@@ -26,12 +30,16 @@ import { ClientApplicationsController } from './applications/client-applications
         { ttl: 15 * 60 * 1000, limit: Number(config.get('OTP_IP_LIMIT') ?? 20) },
       ],
     }),
+    NotificationsModule,
+    SettingsModule,
   ],
   controllers: [
     ClientAuthController,
     ClientMeController,
     ClientPetsController,
     ClientApplicationsController,
+    ClientNotificationsController,
+    ClientSettingsController,
   ],
 })
 export class ClientModule {}

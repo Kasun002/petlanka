@@ -14,6 +14,7 @@ import type { Prisma } from '../../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { closeOverdue } from './application-expiry';
 import { OPEN_STATUSES } from './application-scope';
+import { notifyAssigned } from '../notifications/notify';
 
 type Item = AssignApplicationsBody['assignments'][number];
 
@@ -47,7 +48,10 @@ export class AssignmentService {
   }
 
   /** All or nothing. */
-  async assign({ assignments }: AssignApplicationsBody): Promise<AssignApplicationsResponse> {
+  async assign(
+    { assignments }: AssignApplicationsBody,
+    actorId: string,
+  ): Promise<AssignApplicationsResponse> {
     await closeOverdue(this.prisma);
     // a fixed order, so two batches cannot deadlock on each other's rows
     const items = [...assignments].sort((a, b) => a.applicationId.localeCompare(b.applicationId));
@@ -56,6 +60,7 @@ export class AssignmentService {
       // ponytail: one update per item, at most ASSIGN_BATCH_MAX
       for (const item of items) await this.assignOne(tx, item);
     });
+    await notifyAssigned(this.prisma, actorId, items);
     return { assigned: items.length };
   }
 

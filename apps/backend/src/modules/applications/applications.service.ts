@@ -7,9 +7,16 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { licenceFee } from '@petlanka/types';
-import type { ApplicationQuery, LicenceApplication, PaginatedResponse } from '@petlanka/types';
+import type {
+  ApplicationQuery,
+  LicenceApplication,
+  LicenceType,
+  PaginatedResponse,
+} from '@petlanka/types';
 import { PrismaService } from '../../prisma/prisma.service';
+import { notifySubmitted } from '../notifications/notify';
 import { today } from '../pets/pet-status';
+import { readSettings } from '../settings/settings.service';
 import { closeOverdue } from './application-expiry';
 import { APPLICATION_SELECT, toApplication } from './application.mapper';
 import { checkDocuments, DocumentStorage, UploadedDocuments } from './document-storage';
@@ -38,7 +45,8 @@ export class ApplicationsService {
     if (this.config.get('NODE_ENV') === 'production') {
       throw new ServiceUnavailableException('Online payment is not available yet');
     }
-    const { submissionId, licenceType, paymentMethod, dob, city, district, ...pet } = dto;
+    const { submissionId, licenceType, paymentMethod, dob, city, district, ...rest } = dto;
+    const { expectedFee, ...pet } = rest;
     const sent = await this.findSubmission(ownerId, submissionId);
     if (sent) return sent;
     if (new Date(dob) > today()) {
@@ -46,6 +54,7 @@ export class ApplicationsService {
     }
     const documents = checkDocuments(files);
     const place = await this.placeKept(ownerId, city, district);
+    const fee = await this.chargeFor(place.district, licenceType, pet.sterilised, expectedFee);
     const details = { ...pet, ...place, dob: new Date(dob) };
     // an unanswered request past its deadline no longer blocks applying again
     await closeOverdue(this.prisma);
@@ -61,7 +70,7 @@ export class ApplicationsService {
             submissionId,
             licenceType,
             paymentMethod,
-            feeAmount: licenceFee(licenceType, pet.sterilised),
+            feeAmount: fee,
             mockPayment: true,
             paidAt: new Date(),
             pet: known ? { connect: { id: known.id } } : { create: { ...details, ownerId } },
@@ -70,6 +79,7 @@ export class ApplicationsService {
           select: APPLICATION_SELECT,
         });
       });
+      await notifySubmitted(this.prisma, row.id);
       return toApplication(row);
     } catch (error) {
       await this.storage.remove(documents);
@@ -126,6 +136,24 @@ export class ApplicationsService {
     if (!row) throw new NotFoundException('Document not found');
     const data = await this.storage.read(row.storedName);
     return { data, mimeType: row.mimeType, fileName: row.storedName };
+  }
+
+  /** The fee to record, if applications are open there and the applicant saw this fee. */
+  private async chargeFor(
+    district: string,
+    licenceType: LicenceType,
+    sterilised: boolean,
+    expectedFee?: number,
+  ): Promise<number> {
+    const settings = await readSettings(this.prisma);
+    if (!settings.districts.includes(district)) {
+      throw new BadRequestException('Applications are not open for this district');
+    }
+    const fee = licenceFee(settings.fees, licenceType, sterilised);
+    if (expectedFee !== undefined && expectedFee !== fee) {
+      throw new ConflictException('The licence fee has changed, check it and submit again');
+    }
+    return fee;
   }
 
   private async findSubmission(
