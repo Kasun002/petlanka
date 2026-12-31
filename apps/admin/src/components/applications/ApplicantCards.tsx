@@ -23,7 +23,7 @@ export default function ApplicantCards({ application }: Readonly<{ application: 
         rows={[
           [t('pet.name'), pet.name],
           [t('pet.speciesBreed'), `${t(`pets:species.${pet.species}`)} · ${pet.breed}`],
-          [t('pet.sexColour'), `${t(`pets:sex.${pet.sex}`)} · ${pet.colour}`],
+          [t('pet.sexColour'), [t(`pets:sex.${pet.sex}`), pet.colour].filter(Boolean).join(' · ')],
           [t('pet.microchip'), pet.microchip ?? '—'],
           [t('pet.sterilisation'), t(pet.sterilised ? 'pets:detail.yes' : 'pets:detail.no')],
           [t('pet.keptAt'), pet.city],
