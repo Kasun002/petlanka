@@ -54,7 +54,7 @@ test('notifications and settings, recorded', async ({ page, request }) => {
   await fee.fill('2800');
   await pause();
   await page.getByRole('button', { name: t.save }).click();
-  await expect(page.getByRole('status')).toHaveText(t.result.saved);
+  await expect(page.getByRole('status').filter({ hasText: /\S/ })).toHaveText(t.result.saved);
   await pause(2500);
 
   const a = en('client', 'apply');

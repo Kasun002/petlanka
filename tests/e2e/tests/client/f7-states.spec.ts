@@ -67,7 +67,7 @@ test('settings page and apply fee: loading, error, retry', async ({ browser, req
   const admin = await asAdmin(browser, request);
   const api = await broken(admin.page, /3000\/api\/v1\/admin\/settings/);
   await admin.page.goto('/settings');
-  await expect(admin.page.getByRole('status')).toBeVisible();
+  await expect(admin.page.getByRole('status').filter({ hasText: /\S/ })).toBeVisible();
   await expect(admin.page.getByRole('button', { name: t.save })).toHaveCount(0);
   api.fail();
   await expect(admin.page.getByText(t.loadError)).toBeVisible();

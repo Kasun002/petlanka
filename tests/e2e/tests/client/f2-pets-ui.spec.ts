@@ -131,7 +131,9 @@ test('loading and error states', async ({ browser }) => {
         });
       });
       await page.goto(path);
-      await expect(page.getByRole('status')).toHaveText('Loading…');
+      await expect(page.getByRole('status').filter({ hasText: /\S/ }).first()).toHaveText(
+        'Loading…',
+      );
       await page.screenshot({ path: `../../qa-artifacts/f2-pets/${app}-${name}-loading.png` });
       release();
       await expect(page.getByRole('alert')).toContainText('Could not load');
