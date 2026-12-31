@@ -1,11 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { Link, MemoryRouter, useNavigate } from 'react-router-dom';
 import { RoleName } from '@petlanka/types';
 import { AuthProvider } from '../context/AuthContext';
 import App from '../app/App';
 import SidebarContent from '../components/shell/SidebarContent';
 import * as applications from '../services/api/applications';
 import * as api from '../services/api/insights';
+import { passOwnerSearch } from '../services/ownerSearch';
 import { applicationList } from '../test/applicationFixtures';
 import DashboardPage from './DashboardPage';
 import OwnersPage from './OwnersPage';
@@ -59,6 +60,24 @@ it('sends only the owner filters that are set', async () => {
   expect(api.getOwners).toHaveBeenLastCalledWith({ page: 1, limit: 10 });
   fireEvent.change(screen.getByRole('combobox', { name: 'Status' }), { target: { value: 'INACTIVE' } });
   expect(api.getOwners).toHaveBeenLastCalledWith({ page: 1, limit: 10, status: 'INACTIVE' });
+});
+
+function HeaderPick() {
+  const navigate = useNavigate();
+  return <button onClick={() => { passOwnerSearch('kamal'); navigate('/owners'); }}>pick</button>;
+}
+
+it('takes the header search from memory once, so no later visit brings it back', async () => {
+  vi.mocked(api.getOwners).mockResolvedValue({ data: [owner], total: 1, page: 1, limit: 10 });
+  passOwnerSearch('nimal');
+  open(RoleName.ADMIN, <><HeaderPick /><Link to="/owners">plain</Link><OwnersPage /></>, '/owners');
+  await screen.findByText('long@example.com');
+  expect(api.getOwners).toHaveBeenLastCalledWith({ page: 1, limit: 10, search: 'nimal' });
+  fireEvent.click(screen.getByRole('button', { name: 'pick' }));
+  expect(screen.getByRole('textbox')).toHaveValue('kamal');
+  expect(api.getOwners).toHaveBeenLastCalledWith({ page: 1, limit: 10, search: 'kamal' });
+  fireEvent.click(screen.getByRole('link', { name: 'plain' }));
+  expect(screen.getByRole('textbox')).toHaveValue('');
 });
 
 it('shows a dash and empty charts when there is nothing to report', async () => {

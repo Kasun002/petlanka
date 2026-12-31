@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { useOwners } from '../hooks/useInsights';
+import { clearOwnerSearch, peekOwnerSearch } from '../services/ownerSearch';
 import Card from '../components/ui/Card';
 import EmptyState from '../components/ui/EmptyState';
 import LoadMessage from '../components/ui/LoadMessage';
@@ -10,9 +12,20 @@ import OwnersTable from '../components/owners/OwnersTable';
 
 const PER_PAGE = 10;
 
+// Remounted on every visit, so the header search applies even when already here.
 export default function OwnersPage() {
+  return <OwnerList key={useLocation().key} />;
+}
+
+function OwnerList() {
   const { t } = useTranslation('owners');
-  const [filters, setFilters] = useState<OwnerFilterState>({ search: '', district: '', status: '' });
+  const [filters, setFilters] = useState<OwnerFilterState>(() => ({
+    search: peekOwnerSearch(),
+    district: '',
+    status: '',
+  }));
+  // Used once: Back, reload or the next person to sign in must not get it.
+  useEffect(clearOwnerSearch, []);
   const [page, setPage] = useState(1);
   // The API rejects empty filters, so unset ones are left out.
   const result = useOwners({
