@@ -9,6 +9,7 @@ import { AdminAssignmentsController } from './assignments/admin-assignments.cont
 import { AdminDashboardController } from './dashboard/admin-dashboard.controller';
 import { AdminOwnersController } from './owners/admin-owners.controller';
 import { AdminReportsController } from './reports/admin-reports.controller';
+import { AdminNotificationsController } from './notifications/admin-notifications.controller';
 import { AdminPetsController } from './pets/admin-pets.controller';
 import { AdminUsersController } from './users/admin-users.controller';
 
@@ -24,6 +25,7 @@ const TABLE = [
   { controller: AdminDashboardController, roles: ALL, routes: 1 },
   { controller: AdminOwnersController, roles: [SUPER_ADMIN, ADMIN], routes: 1 },
   { controller: AdminReportsController, roles: [SUPER_ADMIN, ADMIN], routes: 1 },
+  { controller: AdminNotificationsController, roles: ALL, routes: 3 },
 ];
 
 describe('admin permission table', () => {

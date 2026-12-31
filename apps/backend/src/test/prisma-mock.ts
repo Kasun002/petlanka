@@ -51,6 +51,17 @@ const mock = {
     create: jest.fn(),
     updateMany: jest.fn(),
   },
+  notification: {
+    createMany: jest.fn(),
+    findMany: jest.fn(),
+    findFirst: jest.fn(),
+    count: jest.fn(),
+    updateMany: jest.fn(),
+  },
+  setting: {
+    findUnique: jest.fn(),
+    upsert: jest.fn(),
+  },
   refreshToken: {
     create: jest.fn(),
     findFirst: jest.fn(),

@@ -1,20 +1,5 @@
 import type { LicenceType, PageQuery, PetSex, PetSpecies } from './pet';
 
-/**
- * Licence fees in rupees, by licence type and whether the pet is sterilised.
- * The server charges from this table; the client only displays it.
- */
-export const LICENCE_FEES: Readonly<
-  Record<LicenceType, Readonly<{ sterilised: number; unsterilised: number }>>
-> = {
-  ONE_YEAR: { sterilised: 1500, unsterilised: 2500 },
-  // three years less 10%
-  THREE_YEAR: { sterilised: 4050, unsterilised: 6750 },
-};
-
-export const licenceFee = (licenceType: LicenceType, sterilised: boolean): number =>
-  LICENCE_FEES[licenceType][sterilised ? 'sterilised' : 'unsterilised'];
-
 /** Maximum size of each uploaded document, in bytes. */
 export const UPLOAD_MAX_BYTES = 4 * 1024 * 1024;
 
@@ -115,6 +100,8 @@ export interface SubmitApplicationFields {
   district?: string;
   licenceType: LicenceType;
   paymentMethod: PaymentMethod;
+  /** The fee the applicant was shown. If the fee has changed since, the server answers 409. */
+  expectedFee?: number;
 }
 
 /** Query of GET /api/v1/client/applications. */

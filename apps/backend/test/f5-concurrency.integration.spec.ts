@@ -94,9 +94,10 @@ describe('f5 concurrency (integration)', () => {
     for (let round = 0; round < 5; round++) {
       const id = await application();
       const to = (assigneeId: string): Promise<unknown> =>
-        assignments.assign({
-          assignments: [{ applicationId: id, assigneeId, previousAssigneeId: null }],
-        });
+        assignments.assign(
+          { assignments: [{ applicationId: id, assigneeId, previousAssigneeId: null }] },
+          a.id,
+        );
       const out = await results([to(a.id), to(b.id)]);
       expect(out.filter((r) => r === 'ok')).toHaveLength(1);
       expect(out.find((r) => r !== 'ok')).toBeInstanceOf(ConflictException);
@@ -113,9 +114,10 @@ describe('f5 concurrency (integration)', () => {
     await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT 1 FROM "Application" WHERE "id" = ${id} FOR UPDATE`;
       calls.push(
-        assignments.assign({
-          assignments: [{ applicationId: id, assigneeId: reviewer.id, previousAssigneeId: null }],
-        }),
+        assignments.assign(
+          { assignments: [{ applicationId: id, assigneeId: reviewer.id, previousAssigneeId: null }] },
+          boss.id,
+        ),
       );
       await pause();
       calls.push(users.setActive(boss.id, reviewer.id, false));

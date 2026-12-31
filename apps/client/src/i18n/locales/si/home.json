@@ -5,5 +5,9 @@
   "viewAll": "සියල්ල බලන්න",
   "notifications": "දැනුම්දීම්",
   "registerPet": "නව සතෙකු ලියාපදිංචි කරන්න",
-  "registerPetSubtitle": "ඔබේ බළලා හෝ බල්ලා බලපත්‍ර ලබාගන්න"
+  "registerPetSubtitle": "ඔබේ බළලා හෝ බල්ලා බලපත්‍ර ලබාගන්න",
+  "help": {
+    "title": "උදව් අවශ්‍යද?",
+    "text": "{{organisation}} අමතන්න."
+  }
 }

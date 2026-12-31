@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { licenceFee, type LicenceType } from '@petlanka/types';
+import { licenceFee, type LicenceFees, type LicenceType } from '@petlanka/types';
+import { savingPercent } from './savingPercent';
 import type { PetDetails } from './petForm';
 
 interface Props {
+  fees: LicenceFees;
   pet: PetDetails;
   licenceType: LicenceType;
   isSubmitting: boolean;
@@ -14,9 +16,10 @@ interface Props {
 
 const ROW = 'hidden lg:flex justify-between gap-3 py-2 border-b border-black/[0.06] text-[13px]';
 
-export default function OrderSummary({ pet, licenceType, isSubmitting, progress, error, onSubmit }: Readonly<Props>) {
+export default function OrderSummary({ fees, pet, licenceType, isSubmitting, progress, error, onSubmit }: Readonly<Props>) {
   const { t } = useTranslation('apply');
-  const amount = licenceFee(licenceType, pet.sterilised).toLocaleString('en-US');
+  const amount = licenceFee(fees, licenceType, pet.sterilised).toLocaleString('en-US');
+  const percent = savingPercent(fees, pet.sterilised);
 
   const uploading = progress > 0 && progress < 100;
   const busyLabel = uploading ? t('summary.uploading', { percent: progress }) : t('summary.submitting');
@@ -32,10 +35,10 @@ export default function OrderSummary({ pet, licenceType, isSubmitting, progress,
         <span className="text-muted">{t('licence.title')}</span>
         <span className="font-semibold">{t(`licence.${licenceType}`)}</span>
       </div>
-      {licenceType === 'THREE_YEAR' && (
+      {licenceType === 'THREE_YEAR' && percent > 0 && (
         <div className={ROW}>
           <span className="text-muted">{t('summary.discount')}</span>
-          <span className="font-semibold text-[#1E8A5F]">−10%</span>
+          <span className="font-semibold text-[#1E8A5F]">−{percent}%</span>
         </div>
       )}
       <div className="flex justify-between items-center gap-3 border-t-[1.5px] border-dashed border-black/15 lg:border-t-0 py-3.5 mb-1.5">

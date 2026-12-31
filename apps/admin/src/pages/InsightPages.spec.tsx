@@ -13,6 +13,8 @@ import ReportsPage from './ReportsPage';
 
 vi.mock('../services/api/applications');
 vi.mock('../services/api/insights');
+// the shell's bell: never answers, so nothing runs after teardown
+vi.mock('../services/api/notifications', () => ({ getNotifications: () => new Promise(() => {}) }));
 
 const dashboard = {
   registeredPets: 12, activeLicences: 9, pendingApplications: 2,

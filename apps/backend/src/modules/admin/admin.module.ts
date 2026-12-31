@@ -13,6 +13,10 @@ import { InsightsModule } from '../insights/insights.module';
 import { AdminDashboardController } from './dashboard/admin-dashboard.controller';
 import { AdminOwnersController } from './owners/admin-owners.controller';
 import { AdminReportsController } from './reports/admin-reports.controller';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { AdminNotificationsController } from './notifications/admin-notifications.controller';
+import { SettingsModule } from '../settings/settings.module';
+import { AdminSettingsController } from './settings/admin-settings.controller';
 
 @Module({
   imports: [
@@ -22,6 +26,8 @@ import { AdminReportsController } from './reports/admin-reports.controller';
     ApplicationsModule,
     AdminUsersModule,
     InsightsModule,
+    NotificationsModule,
+    SettingsModule,
   ],
   controllers: [
     AdminAuthController,
@@ -32,6 +38,8 @@ import { AdminReportsController } from './reports/admin-reports.controller';
     AdminDashboardController,
     AdminOwnersController,
     AdminReportsController,
+    AdminNotificationsController,
+    AdminSettingsController,
   ],
 })
 export class AdminModule {}

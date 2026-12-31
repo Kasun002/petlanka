@@ -7,6 +7,7 @@ import {
 import type { ApplicationStatus, AuthenticatedUser, RequestInfoBody } from '@petlanka/types';
 import type { Prisma } from '../../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { notifyOwner } from '../notifications/notify';
 import { today } from '../pets/pet-status';
 import { closeOverdue } from './application-expiry';
 import { scopeFor } from './application-scope';
@@ -22,19 +23,21 @@ export class ApplicationReviewService {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Approves and issues the pet's licence. */
-  approve(admin: AuthenticatedUser, id: string): Promise<void> {
+  async approve(admin: AuthenticatedUser, id: string): Promise<void> {
     const data = { status: 'APPROVED' as const, decidedById: admin.id, decidedAt: new Date() };
-    return this.transition(admin, id, ['PENDING'], data, (tx) => this.issueLicence(tx, id));
+    await this.transition(admin, id, ['PENDING'], data, (tx) => this.issueLicence(tx, id));
+    await notifyOwner(this.prisma, id, 'APPLICATION_APPROVED');
   }
 
-  reject(admin: AuthenticatedUser, id: string, reason: string): Promise<void> {
-    return this.transition(admin, id, ['PENDING', 'INFO_REQUIRED'], {
+  async reject(admin: AuthenticatedUser, id: string, reason: string): Promise<void> {
+    await this.transition(admin, id, ['PENDING', 'INFO_REQUIRED'], {
       status: 'REJECTED',
       rejectionReason: reason,
       respondBy: null,
       decidedById: admin.id,
       decidedAt: new Date(),
     });
+    await notifyOwner(this.prisma, id, 'APPLICATION_REJECTED');
   }
 
   async requestInfo(admin: AuthenticatedUser, id: string, body: RequestInfoBody): Promise<void> {
@@ -57,6 +60,8 @@ export class ApplicationReviewService {
         },
       });
     });
+    // a later request about the same application is a new event
+    await notifyOwner(this.prisma, id, 'INFO_REQUESTED', respondBy.toISOString());
   }
 
   async saveNotes(admin: AuthenticatedUser, id: string, notes: string): Promise<void> {

@@ -26,17 +26,21 @@ export function useApplication() {
 
   const change = (update: Partial<Choices>) => setChoices((current) => ({ ...current, ...update }));
 
-  const submit = async (pet: PetDetails) => {
+  /** `expectedFee` is the fee on screen. Returns why it failed, or null. */
+  const submit = async (pet: PetDetails, expectedFee: number): Promise<SubmitErrorKey | null> => {
     const { vaccination, photo, licenceType, paymentMethod } = choices;
-    if (!vaccination) return;
+    if (!vaccination) return null;
     setIsSubmitting(true);
     setErrorKey(null);
     setProgress(0);
     try {
-      const fields = { ...pet, submissionId, licenceType, paymentMethod };
+      const fields = { ...pet, submissionId, licenceType, paymentMethod, expectedFee };
       setApplication(await submitApplication(fields, { vaccination, photo }, setProgress));
+      return null;
     } catch (error) {
-      setErrorKey(submitErrorKey(error));
+      const key = submitErrorKey(error);
+      setErrorKey(key);
+      return key;
     } finally {
       setIsSubmitting(false);
     }

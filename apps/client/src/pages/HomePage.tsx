@@ -1,12 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import homeData from '../data/home.json';
-import type { HomeNotification } from '../types/home';
 import RegisterPetBanner from '../components/home/RegisterPetBanner';
 import HomePets from '../components/home/HomePets';
-import NotificationItem from '../components/home/NotificationItem';
-
-// MOCK: notifications arrive with a later feature.
-const notifications = homeData.notifications as HomeNotification[];
+import HomeNotifications from '../components/home/HomeNotifications';
+import HelpCard from '../components/home/HelpCard';
 
 export default function HomePage() {
   const { t } = useTranslation('home');
@@ -29,22 +25,13 @@ export default function HomePage() {
       </div>
 
       {/* Single-col on mobile, 2-col (2fr 1fr) on desktop */}
-      <div className="md:grid md:grid-cols-[2fr_1fr] md:gap-5">
+      <div className="md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-5">
 
         <HomePets />
 
-        {/* Notifications */}
-        <div>
-          <h2 className="text-[15px] font-bold mb-2.5">{t('notifications')}</h2>
-          <div className="bg-white rounded-2xl shadow-sm border border-black/5 overflow-hidden">
-            {notifications.map((n, i) => (
-              <NotificationItem
-                key={n.id}
-                notification={n}
-                isLast={i === notifications.length - 1}
-              />
-            ))}
-          </div>
+        <div className="mt-4 md:mt-0 space-y-4 min-w-0">
+          <HomeNotifications />
+          <HelpCard />
         </div>
 
       </div>

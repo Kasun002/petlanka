@@ -11,7 +11,7 @@ export const nullIfNotFound = (error: unknown): null => {
   throw error;
 };
 
-export type SubmitErrorKey = 'microchip' | 'tooLarge' | 'tooMany' | 'unavailable' | 'profile' | 'rejected' | 'fileContent' | 'network' | 'generic';
+export type SubmitErrorKey = 'microchip' | 'feeChanged' | 'closedDistrict' | 'tooLarge' | 'tooMany' | 'unavailable' | 'profile' | 'rejected' | 'fileContent' | 'network' | 'generic';
 
 const SUBMIT_ERRORS: Partial<Record<number, SubmitErrorKey>> = {
   400: 'rejected', 409: 'microchip', 413: 'tooLarge', 429: 'tooMany', 503: 'unavailable',
@@ -24,6 +24,8 @@ export const submitErrorKey = (error: unknown): SubmitErrorKey => {
   const message = error.response.data?.message;
   if (typeof message === 'string' && message.startsWith('Complete your profile')) return 'profile';
   if (typeof message === 'string' && message.includes('must be a JPG')) return 'fileContent';
+  if (typeof message === 'string' && message.startsWith('The licence fee has changed')) return 'feeChanged';
+  if (typeof message === 'string' && message.includes('not open for this district')) return 'closedDistrict';
   return SUBMIT_ERRORS[error.response.status] ?? 'generic';
 };
 
