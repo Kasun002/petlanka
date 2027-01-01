@@ -72,7 +72,7 @@ export default function TopBar({ onOpenMenu }: Readonly<Props>) {
         <NotificationBell />
 
         {/* User avatar */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-[359px]:hidden">
           <div className="w-9 h-9 lg:w-[38px] lg:h-[38px] rounded-[10px] bg-primary-dark flex items-center justify-center text-white font-bold text-[12px] lg:text-[13px] flex-shrink-0">
             {initials}
           </div>

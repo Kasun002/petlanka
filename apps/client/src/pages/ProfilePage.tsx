@@ -33,7 +33,7 @@ export default function ProfilePage() {
   return (
     <div className="px-5 pt-5 pb-6 md:px-10 md:pt-8 md:pb-10">
       <div className="md:max-w-[900px] md:mx-auto">
-        <h1 className="text-[21px] md:text-[24px] font-bold font-display mb-4 md:mb-[22px]">{t('title')}</h1>
+        <h1 className="page-header text-[21px] md:text-[24px] font-bold font-display mb-2 md:mb-[22px]">{t('title')}</h1>
 
         {editing && profile ? (
           <ProfileEditForm profile={profile} onSave={save} onDone={() => setEditing(false)} />

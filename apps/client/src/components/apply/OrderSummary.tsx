@@ -25,7 +25,7 @@ export default function OrderSummary({ fees, pet, licenceType, isSubmitting, pro
   const busyLabel = uploading ? t('summary.uploading', { percent: progress }) : t('summary.submitting');
 
   return (
-    <div className="lg:bg-white lg:rounded-2xl lg:border lg:border-black/5 lg:shadow-sm lg:p-[22px] lg:sticky lg:top-0">
+    <div className="lg:bg-white lg:rounded-2xl lg:border lg:border-black/5 lg:shadow-sm lg:p-[22px] lg:sticky lg:top-[88px]">
       <p className="hidden lg:block text-[13px] font-bold mb-3.5">{t('summary.title')}</p>
       <div className={ROW}>
         <span className="text-muted">{t('summary.pet')}</span>

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { logout } from '../services/api/auth';
 import SidebarContent from '../components/shell/SidebarContent';
@@ -10,6 +10,12 @@ export default function AdminShell() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const closeSidebar = () => setSidebarOpen(false);
+  const main = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  // `main` is the scroll container and outlives routes: each page starts at the top.
+  useEffect(() => {
+    main.current!.scrollTop = 0;
+  }, [pathname]);
 
   const handleLogout = async () => {
     try {
@@ -22,7 +28,7 @@ export default function AdminShell() {
   };
 
   return (
-    <div className="min-h-screen bg-surface flex overflow-hidden font-body">
+    <div className="h-dvh bg-surface flex overflow-hidden font-body">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
@@ -47,7 +53,7 @@ export default function AdminShell() {
         <TopBar onOpenMenu={() => setSidebarOpen(true)} />
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-8">
+        <main ref={main} className="relative flex-1 overflow-y-auto p-4 lg:p-8">
           <Outlet />
         </main>
       </div>

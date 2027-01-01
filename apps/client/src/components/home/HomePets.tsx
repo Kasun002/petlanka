@@ -12,7 +12,7 @@ export default function HomePets() {
     <div>
       <div className="flex items-center justify-between mb-2.5">
         <h2 className="text-[15px] font-bold">{t('myPets')}</h2>
-        <Link to="/pets" className="text-[12.5px] text-primary font-semibold">{t('viewAll')}</Link>
+        <Link to="/pets" className="text-[12.5px] text-primary font-semibold py-1 -my-1">{t('viewAll')}</Link>
       </div>
       {pets.status !== 'ready' && <LoadMessage status={pets.status} />}
       {pets.status === 'ready' && pets.data.length === 0 && (

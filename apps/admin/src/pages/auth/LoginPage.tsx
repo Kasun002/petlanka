@@ -45,7 +45,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <header className="bg-primary-dark px-6 py-4">
+      <header className="sticky top-0 z-10 bg-primary-dark px-6 py-4">
         <span className="text-white text-lg font-bold tracking-wide">PetLanka Admin</span>
       </header>
 

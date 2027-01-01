@@ -11,7 +11,7 @@ export default function PetsPage() {
 
   return (
     <div className="px-5 pt-[18px] pb-4 md:max-w-[1180px] md:mx-auto md:px-10 md:pt-8">
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <h1 className="text-[22px] font-bold font-display">{t('title')}</h1>
         <button
           onClick={() => navigate('/apply')}

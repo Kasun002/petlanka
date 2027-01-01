@@ -13,7 +13,7 @@ export default function PetDetailPage() {
 
   return (
     <div className="px-5 pt-4 pb-6 md:max-w-[1180px] md:mx-auto md:px-10 md:pt-8">
-      <Link to="/pets" className="inline-flex items-center gap-2 text-[13px] text-[#6E6A5F] font-semibold mb-4">
+      <Link to="/pets" className="inline-flex items-center gap-2 text-[13px] text-[#6E6A5F] font-semibold py-1 -mt-1 mb-3">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="block flex-shrink-0">
           <path d="M15 19l-7-7 7-7" />
         </svg>
