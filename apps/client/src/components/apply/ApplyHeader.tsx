@@ -10,10 +10,14 @@ export default function ApplyHeader({ step, onBack }: Readonly<Props>) {
   const { t } = useTranslation('apply');
   const heading = useRef<HTMLHeadingElement>(null);
   // A new step starts at the top, and screen readers hear its name.
-  useEffect(() => heading.current?.focus(), [step]);
+  useEffect(() => {
+    // The sticky header is always in view, so focusing it no longer scrolls the page up.
+    document.documentElement.scrollTop = 0;
+    heading.current?.focus();
+  }, [step]);
 
   return (
-    <header className="mb-4 md:mb-7">
+    <header className="page-header mb-2 md:mb-7">
       <div className="flex items-center gap-3 mb-3.5 md:mb-1.5">
         <button
           type="button"

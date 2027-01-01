@@ -3,3 +3,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Sticky headers: keep focused and anchored content out from under them (and the mobile tab bar). */
+@layer base {
+  html {
+    scroll-padding: 120px 0 80px;
+  }
+  @screen md {
+    html {
+      scroll-padding: 88px 0 0;
+    }
+  }
+}
+
+/* Phone headers of the screens without the app header. Pages use px-5, so it bleeds to the edges. */
+@layer components {
+  .page-header {
+    @apply max-md:sticky max-md:top-0 max-md:z-20 max-md:bg-surface max-md:-mx-5 max-md:px-5 max-md:pt-3 max-md:pb-2;
+  }
+}

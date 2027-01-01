@@ -24,7 +24,7 @@ export default function Modal({ title, onClose, children, dismissable = true }: 
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
+      className="fixed inset-0 !m-0 z-50 flex items-center justify-center bg-black/30"
       onClick={(e) => { if (dismissable && e.target === overlayRef.current) onClose(); }}
     >
       <div

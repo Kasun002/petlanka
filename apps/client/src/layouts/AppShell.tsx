@@ -53,18 +53,18 @@ export default function AppShell() {
     <NotificationsContext.Provider value={notifications}>
     <div className="min-h-screen bg-surface flex flex-col font-body">
       {/* Mobile top header */}
-      {!noHeader && <header className="md:hidden bg-primary rounded-b-[22px] px-[22px] pt-[22px] pb-4 flex-shrink-0">
+      {!noHeader && <header className="md:hidden sticky top-0 z-20 bg-primary rounded-b-[22px] px-[22px] pt-[22px] pb-4 flex-shrink-0 [@media(max-height:500px)]:pt-2 [@media(max-height:500px)]:pb-2">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 [overflow-wrap:anywhere]">
-            <p className="text-[12.5px] text-white/75 mb-0.5">{t('header.greeting')}</p>
-            {name && <h1 className="text-[20px] font-bold text-white font-display">{name}</h1>}
+            <p className="text-[12.5px] text-white/75 mb-0.5 [@media(max-height:500px)]:hidden">{t('header.greeting')}</p>
+            {name && <h1 className="text-[20px] font-bold text-white font-display line-clamp-2 [@media(max-height:500px)]:line-clamp-1">{name}</h1>}
           </div>
           <NotificationBell stroke="#fff" className="bg-white/[0.14]" />
         </div>
       </header>}
 
       {/* Desktop top nav */}
-      <header className="hidden md:flex h-[72px] bg-white border-b border-black/[0.08] px-4 lg:px-10 items-center justify-between flex-shrink-0">
+      <header className="hidden md:flex md:sticky md:top-0 z-20 h-[72px] bg-white border-b border-black/[0.08] px-4 lg:px-10 items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-3 lg:gap-10">
           <div className="flex items-center gap-2.5">
             <div className="w-[34px] h-[34px] rounded-[9px] bg-primary flex items-center justify-center">
@@ -104,18 +104,18 @@ export default function AppShell() {
       </header>
 
       {/* Page content */}
-      <main className={`flex-1 overflow-y-auto ${noTabs ? '' : 'pb-[72px]'} md:pb-0`}>
+      <main className={`flex-1 min-w-0 ${noTabs ? '' : 'pb-[72px]'} md:pb-0`}>
         <Outlet context={profileState} />
       </main>
 
       {/* Mobile bottom tab bar */}
-      {!noTabs && <nav className="md:hidden fixed bottom-0 left-0 right-0 flex bg-white border-t border-black/[0.08] pb-3.5 pt-2.5 z-10">
+      {!noTabs && <nav className="md:hidden fixed bottom-0 left-0 right-0 flex gap-1.5 px-1 bg-white border-t border-black/[0.08] pb-3.5 pt-2.5 z-10">
         {TABS.map((tab) => (
           <NavLink
             key={tab.to}
             to={tab.to}
             className={({ isActive }) =>
-              `flex-1 flex flex-col items-center gap-0.5 text-[10.5px] font-medium transition-colors ${isActive ? 'text-primary' : 'text-gray-400'}`
+              `flex-1 flex flex-col items-center text-center gap-0.5 text-[10.5px] font-medium transition-colors ${isActive ? 'text-primary' : 'text-gray-400'}`
             }
           >
             {tab.icon}

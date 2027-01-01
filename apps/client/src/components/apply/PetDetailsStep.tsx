@@ -44,7 +44,7 @@ export default function PetDetailsStep({ form, sterilisedDiscount, photo, onPhot
       </div>
       <div className="space-y-3.5">
         {address && (
-          <p className="rounded-2xl bg-[#EAF2FB] px-4 py-3.5 md:p-[18px] text-[12.5px] text-[#1D4ED8] leading-relaxed">
+          <p className="rounded-2xl bg-[#EAF2FB] px-4 py-3.5 md:p-[18px] text-[12.5px] text-[#1D4ED8] leading-relaxed [overflow-wrap:anywhere]">
             <strong>{t('keptAt.label')}</strong> {t('keptAt.text', { address })}
           </p>
         )}

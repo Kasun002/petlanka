@@ -123,7 +123,7 @@ export default function OtpVerifyPage() {
             type="button"
             onClick={handleResend}
             disabled={resendCooldown > 0}
-            className="text-sm text-primary disabled:text-gray-400"
+            className="text-sm py-1 text-primary disabled:text-gray-400"
           >
             {resendCooldown > 0 ? t('otp.resendIn', { count: resendCooldown }) : t('otp.resend')}
           </button>
