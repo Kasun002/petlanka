@@ -1,6 +1,17 @@
 # Petlanka
 
-Production-grade TypeScript monorepo — NestJS backend, React client, React admin.
+Pet licensing for Sri Lanka: owners apply for a licence from the client app, council staff review it in the admin app. TypeScript monorepo with a NestJS API and two React apps, in English, Sinhala and Tamil.
+
+## What it does
+
+- **Client app:** sign in with a one-time code (phone or email), register, apply for a pet licence with documents and payment (mocked), answer requests for more information, view pets, applications and notifications, edit the profile.
+- **Admin app:** review, approve or reject applications, request more information, assign them to reviewers, search, browse pets and owners, dashboard and reports, manage admin accounts, system settings.
+
+## Screenshots
+
+![Slideshow of the client and admin apps](docs/media/screenshots.gif)
+
+**Demo video:** [all features in one recording](docs/media/demo.mp4) (3½ minutes, no sound). Both were made from QA runs with made-up data, so screens recorded earlier may differ slightly from the current app.
 
 ## Architecture
 
@@ -11,29 +22,14 @@ petlanka/
 │   ├── client/           React + Vite client app (port 5173)
 │   └── admin/            React + Vite admin app (port 5174)
 ├── packages/
-│   ├── types/            Shared TypeScript types (API contracts)
-│   ├── tsconfig/         Shared TypeScript configs (base, nestjs, react)
+│   ├── types/            Shared API types, validation rules, Sri Lanka address data
+│   ├── i18n/             en / si / ta translations
+│   ├── tsconfig/         Shared TypeScript configs
 │   └── eslint-config/    Shared ESLint flat configs
-├── tests/
-│   └── e2e/              Playwright E2E tests
-├── docker-compose.yml    PostgreSQL (dev + test containers)
-└── .github/workflows/    CI pipeline
+├── tests/e2e/            Playwright tests
+├── docker-compose.yml    Local stack (project name petlanka-local)
+└── .github/workflows/    CI
 ```
-
-### API versioning
-
-URI-based versioning via `VersioningType.URI`. All routes include the version in the path:
-
-```
-GET /api/v1/client/health    ← client boundary
-GET /api/v1/admin/health     ← admin boundary
-```
-
-Admin and client concerns are separated at the module/controller level. Each has independent authorization boundaries (to be implemented), and each can be extracted into its own service later.
-
-### Future AI service
-
-The repository is structured to accommodate an `apps/ai-service/` directory without restructuring. Shared types and API contracts live in `packages/types/`. The backend module system allows adding an `AiModule` without touching existing modules.
 
 ---
 
@@ -42,11 +38,10 @@ The repository is structured to accommodate an `apps/ai-service/` directory with
 | Layer | Technology |
 |-------|-----------|
 | Monorepo | Turborepo 2 + pnpm 10 workspaces |
-| Backend | NestJS 10, TypeScript 5, Passport JWT |
+| Backend | NestJS 11, TypeScript 5, Passport JWT |
 | ORM | Prisma 7 (PostgreSQL, `@prisma/adapter-pg`) |
-| Client frontend | React 19, Vite 8, Tailwind CSS 3, Axios, React Hook Form |
-| Admin frontend | React 19, Vite 8, Tailwind CSS 3, Axios, React Hook Form |
-| Shared types | `@petlanka/types` — auth interfaces, validation constants |
+| Client and admin | React 19, Vite 8, Tailwind CSS 3, React Router 7, Axios, React Hook Form, react-i18next |
+| Shared types | `@petlanka/types`, `@petlanka/i18n` |
 | Backend tests | Jest 29 + Supertest |
 | Frontend tests | Vitest 3 + Testing Library |
 | E2E tests | Playwright 1.49 |
@@ -64,12 +59,28 @@ Docker is the only requirement:
 docker compose up -d --wait
 ```
 
-This starts PostgreSQL, backend (http://localhost:3000), client (http://localhost:5173) and
-admin (http://localhost:5174), applies migrations and seeds `admin@petlanka.lk` / `changeme123!`.
-Values come from the `apps/*/.env.example` files. Client OTP codes appear in
-`docker compose logs backend`. Changes under `src/` (and `apps/backend/prisma/`) reload
-automatically; after dependency or config changes run `docker compose up -d --build --wait`.
-Stop with `docker compose down`.
+| Service | URL |
+|---------|-----|
+| Client app | http://localhost:5173 |
+| Admin app | http://localhost:5174 |
+| API | http://localhost:3000/api/v1 |
+| pgAdmin | http://localhost:5050 |
+| PostgreSQL | `localhost:5432` (dev), `localhost:5433` (test) |
+
+Migrations are applied and a super admin is seeded on start. Settings come from the `apps/*/.env.example` files.
+
+**Signing in**
+
+- Admin: `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` from `apps/backend/.env.example`.
+- Client: enter any phone number (`+94XXXXXXXXX`) or email, then read the code from the log:
+
+```bash
+docker compose logs backend | grep "\[OTP\]" | tail -1
+```
+
+Changes under `src/` (and `apps/backend/prisma/`) reload automatically. After dependency or config changes run `docker compose up -d --build --wait`. Stop with `docker compose down`; adding `-v` also deletes the database and uploaded files.
+
+PostgreSQL and pgAdmin use the simple logins in `docker-compose.yml` and listen on all interfaces, so do not run this stack on an untrusted network.
 
 ### Running on the host instead
 
@@ -141,21 +152,25 @@ pnpm format:check
 ```bash
 pnpm test:unit               # all unit tests
 pnpm test:integration        # backend integration tests (requires PostgreSQL)
-pnpm test:e2e                # Playwright E2E tests (requires all apps running)
 ```
 
 ### E2E
 
 ```bash
-# Install Playwright browsers (first time)
-pnpm --filter @petlanka/e2e install-browsers
-
-# Run E2E tests
-pnpm test:e2e
-
-# Interactive Playwright UI
-pnpm --filter @petlanka/e2e test:ui
+pnpm --filter @petlanka/e2e install-browsers   # first time
+pnpm test:e2e                                  # against the running stack
+pnpm --filter @petlanka/e2e test:ui            # interactive
 ```
+
+Most specs are opt-in, one flag per feature: `QA_F0` to `QA_F7`, `QA_SEARCH`, `QA_STICKY`. Run them one worker at a time, for example:
+
+```bash
+QA_F3=1 pnpm test:e2e --workers=1
+```
+
+They create made-up records in the local dev database. The `QA_F6` dashboard specs currently assume the date is July or later.
+
+CI (GitHub Actions) runs lint, typecheck, unit and integration tests on pull requests to `master`. It does not run E2E.
 
 ---
 
@@ -173,6 +188,9 @@ pnpm --filter @petlanka/e2e test:ui
 | `JWT_REFRESH_SECRET` | Refresh token signing secret (min 32 chars) |
 | `SEED_ADMIN_EMAIL` | Email for the seeded SUPER_ADMIN account |
 | `SEED_ADMIN_PASSWORD` | Password for the seeded SUPER_ADMIN account |
+| `OTP_IP_LIMIT` | Code requests and checks per IP per 15 minutes (default `20`) |
+| `ADMIN_LOGIN_IP_LIMIT` | Admin sign-in requests per IP per 15 minutes (default `20`) |
+| `UPLOAD_DIR` | Where uploaded documents are kept (default `apps/backend/uploads`) |
 
 ### `apps/client/.env` + `apps/admin/.env`
 
@@ -190,27 +208,37 @@ pnpm --filter @petlanka/e2e test:ui
 
 ---
 
+## API
+
+URI versioning: every route is under `/api/v1`, split into `client/*` and `admin/*`.
+
+| Client | Admin |
+|--------|-------|
+| `auth` (otp/request, otp/verify, register, refresh, logout) | `auth` (login, refresh, logout) |
+| `me` | `users` (admin accounts) |
+| `pets` | `pets`, `owners` |
+| `applications` (create, respond, documents) | `applications` (review, notes, documents), `assignments` |
+| `notifications` | `notifications` |
+| `settings` | `settings` |
+| `health` | `dashboard`, `reports`, `health` |
+
+### Admin roles
+
+| Action | Super admin | Admin | Moderator |
+|--------|:---:|:---:|:---:|
+| Review applications, view pets | ✅ | ✅ | ✅ |
+| Assign applications | ✅ | ✅ | |
+| Owners and reports | ✅ | ✅ | |
+| Manage admin accounts | ✅ | | |
+| Change settings | ✅ | | |
+
+Which applications a role can see is decided by `apps/backend/src/modules/applications/application-scope.ts`.
+
+---
+
 ## Auth
 
-### Client (OTP / passwordless)
-
-```
-POST /api/v1/client/auth/otp/request   { phone | email }         → OTP sent (console.log in dev)
-POST /api/v1/client/auth/otp/verify    { phone | email, code }   → tokens + isNewUser flag
-POST /api/v1/client/auth/register      (Bearer) { fullName, nic, province, district, city, streetAddress }
-POST /api/v1/client/auth/refresh       { refreshToken }
-POST /api/v1/client/auth/logout        (Bearer)
-```
-
-### Admin (email + password)
-
-```
-POST /api/v1/admin/auth/login    { email, password }   → tokens + admin profile
-POST /api/v1/admin/auth/refresh  { refreshToken }
-POST /api/v1/admin/auth/logout   (Bearer)
-```
-
-Default dev credentials (after seed): `admin@petlanka.lk` / `changeme123!`
+Clients sign in with a one-time code; admins with email and password.
 
 ### Token flow
 
@@ -232,43 +260,23 @@ CORS_ORIGINS=https://petlanka.lk,https://admin.petlanka.lk
 
 ---
 
-## Shared Package — `@petlanka/types`
+## Shared packages
 
-Exports types and validation constants shared across backend DTOs and FE form validation:
+- `@petlanka/types`: API request and response types, role lists, upload limits (4 MB per file), NIC and phone rules, Sri Lanka province, district and city data.
+- `@petlanka/i18n`: translations for `en`, `si` and `ta`.
 
-```ts
-// Auth response shapes
-AuthTokens, OtpRequestResponse, OtpVerifyResponse, AdminLoginResponse, AuthenticatedUser, RoleName
-
-// Validation (used in @Matches() decorators + React Hook Form rules)
-NIC_REGEX, NIC_REGEX_MESSAGE          // 9 digits + V/X (old) or 12 digits (new)
-SL_PHONE_REGEX, SL_PHONE_REGEX_MESSAGE  // +94XXXXXXXXX
-
-// Router state
-OtpIdentifierType, OtpVerifyRouteState
-```
-
-Vite dev servers resolve `@petlanka/types` from source (`src/index.ts`) via a Vite alias — no rebuild needed during development. After editing types for production build: `pnpm --filter @petlanka/types build`.
+The Vite dev servers read both from source, so no rebuild is needed during development.
 
 ---
 
-## Project Status
+## Not production ready yet
 
-| Area | Status |
-|------|--------|
-| Monorepo scaffolding | ✅ Complete |
-| Prisma schema + migrations (v7) | ✅ Complete |
-| Backend auth — OTP + JWT + RBAC | ✅ Complete |
-| Sri Lanka address validation (JSON) | ✅ Complete |
-| Client FE auth screens + React Hook Form | ✅ Complete |
-| Admin FE auth screen + React Hook Form | ✅ Complete |
-| Shared validation constants (`@petlanka/types`) | ✅ Complete |
-| CORS configuration | ✅ Complete |
-| OTP delivery (real SMS/email provider) | ⬜ Pending |
-| Rate limiting on `otp/request` | ⬜ Pending |
-| `/me` endpoint (resolve user ID post-login) | ⬜ Pending |
-| Logout UI in app shell | ⬜ Pending |
-| E2E auth tests | ⬜ Pending |
+| Gap | Today |
+|-----|-------|
+| SMS / email delivery of login codes | The code is only written to the backend log |
+| Payment gateway | Mocked; refused when `NODE_ENV=production` |
+| Admin password reset | Not available |
+| Sinhala and Tamil wording | Not reviewed by a native speaker |
 
 ---
 
@@ -284,45 +292,10 @@ Vite dev servers resolve `@petlanka/types` from source (`src/index.ts`) via a Vi
 
 ## API versioning strategy
 
-URI versioning (`/api/v1/...`) is configured in `apps/backend/src/main.ts`. To add v2:
-
-1. Create new controllers with `@Controller({ path: '...', version: '2' })`
-2. Register them in the appropriate module
-3. v1 remains unaffected
+To add v2, create new controllers with `@Controller({ path: '...', version: '2' })` and register them in a module. v1 is unaffected.
 
 ---
 
-## Future microservice strategy
+## Future AI service
 
-The backend module structure maps cleanly to future services:
-
-```
-apps/
-  backend/
-    src/modules/
-      auth/      → future: common service (client, admin, ai)
-      client/    → future: client-service
-      admin/     → future: admin-service
-      ai/        → future: ai-service
-```
-
-Extract a module to a service by:
-1. Moving the module directory to `apps/<service-name>/`
-2. Replacing direct imports with HTTP/message-broker calls
-3. Wiring up an API gateway if needed
-
----
-
-## Future AI integration
-
-Add AI capability without restructuring:
-
-```
-apps/
-  ai-service/           New NestJS or standalone service
-packages/
-  types/
-    src/ai.ts           Add AI-specific shared types here
-```
-
-The existing module system, shared types package, and Docker Compose infrastructure accommodate this without changes to existing apps.
+An `apps/ai-service/` app and shared types in `packages/types/` can be added without restructuring the existing apps.
