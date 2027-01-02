@@ -17,6 +17,15 @@ describe('JwtStrategy', () => {
     prismaMock as unknown as PrismaService,
   );
 
+  beforeEach(() => prismaMock.user.findUnique.mockResolvedValue({ isActive: true }));
+
+  it.each([null, { isActive: false }])('rejects a client whose account is %p', async (user) => {
+    prismaMock.user.findUnique.mockResolvedValue(user);
+    await expect(strategy.validate({ sub: 'u1', type: 'client', use: 'access' })).rejects.toThrow(
+      UnauthorizedException,
+    );
+  });
+
   it('accepts an access token', async () => {
     await expect(
       strategy.validate({ sub: 'u1', type: 'client', use: 'access' }),

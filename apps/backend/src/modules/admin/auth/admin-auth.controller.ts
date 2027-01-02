@@ -17,6 +17,8 @@ import { RefreshTokenDto } from './dto/refresh-token.dto';
 // per IP and 15 minutes, on top of the per-account limit in AuthService
 const ipLimit = (): number => Number(process.env['ADMIN_LOGIN_IP_LIMIT']) || 20;
 
+const REFRESH_LIMIT = { default: { limit: 300, ttl: 15 * 60 * 1000 } };
+
 @Controller({ path: 'admin/auth', version: '1' })
 export class AdminAuthController {
   constructor(private readonly auth: AuthService) {}
@@ -47,6 +49,8 @@ export class AdminAuthController {
   }
 
   @Post('refresh')
+  @UseGuards(ThrottlerGuard)
+  @Throttle(REFRESH_LIMIT)
   async refresh(@Body() dto: RefreshTokenDto): Promise<AuthTokens> {
     return this.auth.refreshTokens(dto.refreshToken, 'admin');
   }

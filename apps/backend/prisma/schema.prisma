@@ -33,9 +33,12 @@ model User {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
-  @@index([email])
-  @@index([phone])
-  @@index([nic])
+  @@index([isVerified, createdAt])
+  // substring search
+  @@index([fullName(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([nic(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([email(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([phone(ops: raw("gin_trgm_ops"))], type: Gin)
 }
 
 model OtpCode {
@@ -48,7 +51,7 @@ model OtpCode {
   usedAt    DateTime?
   createdAt DateTime  @default(now())
 
-  @@index([userId])
+  @@index([userId, createdAt])
 }
 
 model Admin {
@@ -135,9 +138,14 @@ model Pet {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([ownerId])
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
   @@index([district])
   @@index([licenceExpiresAt])
+  // substring search
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([microchip(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([licenceNumber(ops: raw("gin_trgm_ops"))], type: Gin)
 }
 
 enum ApplicationStatus {
@@ -196,9 +204,13 @@ model Application {
 
   @@unique([ownerId, submissionId])
   @@index([petId])
-  @@index([status])
+  @@index([status, createdAt])
+  @@index([status, respondBy])
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
+  @@index([paidAt])
   @@index([decidedById])
-  @@index([assigneeId])
+  @@index([assigneeId, status, createdAt])
 }
 
 model ApplicationDocument {
@@ -286,4 +298,20 @@ model Setting {
   feeThreeYearUnsterilised Int
   updatedById              String
   updatedAt                DateTime @updatedAt
+}
+
+// who changed or read what through the admin API; only ever inserted
+model AuditLog {
+  id        String   @id @default(cuid())
+  // no relation: the entry outlives the account
+  adminId   String
+  role      String
+  method    String
+  route     String
+  params    Json
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([adminId, createdAt])
+  @@index([createdAt])
 }

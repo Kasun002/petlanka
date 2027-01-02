@@ -17,6 +17,7 @@ describe('AuthService tokens', () => {
     service = module.get<AuthService>(AuthService);
     jest.clearAllMocks();
     jwtMock.verify.mockReturnValue({ use: 'refresh' });
+    prismaMock.user.findUnique.mockResolvedValue({ isActive: true });
   });
 
   // ─── issueTokens ───────────────────────────────────────────────────────────
@@ -176,6 +177,24 @@ describe('AuthService tokens', () => {
     });
     await expect(service.refreshTokens('old-token', 'admin')).rejects.toThrow(UnauthorizedException);
     expect(prismaMock.refreshToken.create).not.toHaveBeenCalled();
+  });
+
+  it('refuses to refresh for a deactivated client', async () => {
+    prismaMock.refreshToken.findUnique.mockResolvedValue({ id: 'rt-1', userId: 'user-1' });
+    prismaMock.user.findUnique.mockResolvedValue({ isActive: false });
+    await expect(service.refreshTokens('old-token', 'client')).rejects.toThrow(UnauthorizedException);
+    expect(prismaMock.refreshToken.create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [60_000, 1],
+    [1_000, 0],
+  ])('a token revoked %p ms ago ends the other sessions %p time(s)', async (age, times) => {
+    prismaMock.refreshToken.findUnique
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ userId: 'user-1', revokedAt: new Date(Date.now() - age) });
+    await expect(service.refreshTokens('old-token', 'client')).rejects.toThrow(UnauthorizedException);
+    expect(prismaMock.refreshToken.updateMany).toHaveBeenCalledTimes(times);
   });
 
   // ─── revokeRefreshToken ────────────────────────────────────────────────────

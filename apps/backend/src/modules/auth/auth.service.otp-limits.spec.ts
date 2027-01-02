@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { HttpStatus } from '@nestjs/common';
-import * as bcrypt from 'bcryptjs';
 import { AuthService } from './auth.service';
+import { hashOtp } from './otp-hash';
 import { prismaMock, prismaMockProvider } from '../../test/prisma-mock';
 import { jwtMockProvider } from '../../test/jwt-mock';
 
@@ -10,7 +10,7 @@ const tooMany = { status: HttpStatus.TOO_MANY_REQUESTS };
 
 describe('AuthService OTP limits', () => {
   let service: AuthService;
-  const otp = { id: 'otp-1', code: bcrypt.hashSync('123456', 4) };
+  const otp = { id: 'otp-1', code: hashOtp('123456') };
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({

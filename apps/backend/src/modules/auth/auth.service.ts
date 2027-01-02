@@ -5,6 +5,8 @@ import { createHash, randomInt, randomUUID } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { identifierWhere, OtpIdentifier } from './identifier';
 import { LoginAttempts } from './login-attempts';
+import { hashOtp, otpMatches } from './otp-hash';
+import { revokeOnReuse } from './revoke-on-reuse';
 import { AuthTokens, JwtPayload, RoleName } from '@petlanka/types';
 
 const OTP_TTL_MS = 5 * 60 * 1000;
@@ -13,6 +15,7 @@ const BCRYPT_ROUNDS = 10;
 const OTP_MAX_ATTEMPTS = 5;
 const OTP_MAX_UNUSED_CODES = 3;
 const OTP_WINDOW_MS = 15 * 60 * 1000;
+const OTP_KEEP_MS = 24 * 60 * 60 * 1000;
 
 const tooManyRequests = (message: string): HttpException =>
   new HttpException(message, HttpStatus.TOO_MANY_REQUESTS);
@@ -39,6 +42,9 @@ export class AuthService {
       where: { userId, usedAt: null, createdAt: { gt: new Date(now.getTime() - OTP_WINDOW_MS) } },
     });
     if (recent >= OTP_MAX_UNUSED_CODES) throw tooManyRequests('Too many code requests');
+    await this.prisma.otpCode.deleteMany({
+      where: { userId, createdAt: { lt: new Date(now.getTime() - OTP_KEEP_MS) } },
+    });
     // Only the newest code may ever be guessed.
     await this.prisma.otpCode.updateMany({
       where: { userId, usedAt: null },
@@ -46,11 +52,10 @@ export class AuthService {
     });
 
     const code = String(randomInt(100000, 1000000));
-    const hash = await bcrypt.hash(code, BCRYPT_ROUNDS);
     await this.prisma.otpCode.create({
       data: {
         userId,
-        code: hash,
+        code: hashOtp(code),
         expiresAt: new Date(Date.now() + OTP_TTL_MS),
       },
     });
@@ -71,7 +76,7 @@ export class AuthService {
       data: { attempts: { increment: 1 } },
     });
     if (count !== 1) throw tooManyRequests('Too many attempts, request a new code');
-    if (!(await bcrypt.compare(code, otp.code))) return false;
+    if (!otpMatches(code, otp.code)) return false;
 
     await this.prisma.otpCode.update({
       where: { id: otp.id },
@@ -94,6 +99,9 @@ export class AuthService {
     const accessToken = this.jwt.sign(access, { expiresIn: '15m' });
     const refreshToken = this.jwt.sign(refresh, { expiresIn: '7d', jwtid: randomUUID() });
 
+    await this.prisma.refreshToken.deleteMany({
+      where: { ...(type === 'client' ? { userId: sub } : { adminId: sub }), expiresAt: { lt: new Date() } },
+    });
     await this.prisma.refreshToken.create({
       data: {
         token: hashToken(refreshToken),
@@ -115,8 +123,10 @@ export class AuthService {
     const record = await this.prisma.refreshToken.findUnique({
       where: { token: hashToken(rawToken), revokedAt: null, expiresAt: { gt: new Date() } },
     });
+    if (!record) await revokeOnReuse(this.prisma, hashToken(rawToken));
     const sub = expected === 'admin' ? record?.adminId : record?.userId;
     if (!record || !sub) throw new UnauthorizedException();
+    if (expected === 'client') await this.requireActiveUser(sub);
     // Read again rather than copy from the old token: the role may have changed.
     const admin = expected === 'admin' ? await this.activeAdmin(sub, claims.ver) : undefined;
 
@@ -128,6 +138,11 @@ export class AuthService {
     if (count !== 1) throw new UnauthorizedException();
 
     return this.issueTokens(sub, expected, admin?.role, admin?.tokenVersion);
+  }
+
+  private async requireActiveUser(id: string): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { isActive: true } });
+    if (!user?.isActive) throw new UnauthorizedException();
   }
 
   private async activeAdmin(
