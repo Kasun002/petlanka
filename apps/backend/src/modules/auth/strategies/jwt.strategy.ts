@@ -20,7 +20,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
     const { sub, type, role, use, ver } = payload;
     if (use !== 'access' || !sub) throw new UnauthorizedException();
-    if (type !== 'admin') return { id: sub, type, role };
+    if (type !== 'admin') {
+      const user = await this.prisma.user.findUnique({ where: { id: sub }, select: { isActive: true } });
+      if (!user?.isActive) throw new UnauthorizedException();
+      return { id: sub, type, role };
+    }
     // checked on every request, so deactivation and role changes apply at once
     const admin = await this.prisma.admin.findUnique({
       where: { id: sub },

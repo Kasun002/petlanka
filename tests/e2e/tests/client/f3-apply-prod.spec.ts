@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+import { createHmac, randomBytes } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 import { root, sql, type Tokens } from './f2-pets.helpers';
 import * as h from './f3-apply.helpers';
@@ -24,6 +25,12 @@ const start = async (name: string, port: number, env: string): Promise<string> =
     .toBe(200);
   return base;
 };
+/** Production refuses the example secret, so it gets its own and the token is signed again. */
+const resign = ({ accessToken, ...rest }: Tokens, secret: string): Tokens => {
+  const body = accessToken.split('.').slice(0, 2).join('.');
+  const signature = createHmac('sha256', secret).update(body).digest('base64url');
+  return { ...rest, accessToken: `${body}.${signature}` };
+};
 const stop = (name: string) => execSync(`docker rm -f ${name}`, { stdio: 'pipe' });
 
 test('NODE_ENV=production refuses the mock payment', async ({ request }) => {
@@ -33,11 +40,14 @@ test('NODE_ENV=production refuses the mock payment', async ({ request }) => {
   expect((await h.submit(request, user, { ...sent, vaccination: h.vaccination() })).status()).toBe(
     201,
   );
-  const base = await start('petlanka-qa-f3-prod', 3998, '-e NODE_ENV=production');
+  const secret = randomBytes(32).toString('hex');
+  const env = `-e NODE_ENV=production -e JWT_SECRET=${secret}`;
+  const base = await start('petlanka-qa-f3-prod', 3998, env);
+  const prodUser = resign(user, secret);
   try {
     const before = [h.stored().length, sql('select count(*) from "Pet";')];
     for (const data of [h.fields(), sent]) {
-      const res = await h.submit(request, user, { ...data, vaccination: h.vaccination() }, base);
+      const res = await h.submit(request, prodUser, { ...data, vaccination: h.vaccination() }, base);
       expect(res.status()).toBe(503);
       expect((await res.json()).message).toBe('Online payment is not available yet');
     }

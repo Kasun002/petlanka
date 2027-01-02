@@ -18,7 +18,12 @@ import { AdminNotificationsController } from './notifications/admin-notification
 import { SettingsModule } from '../settings/settings.module';
 import { AdminSettingsController } from './settings/admin-settings.controller';
 
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { AuditInterceptor } from './audit/audit.interceptor';
+
 @Module({
+  // applies to every route; it records only signed-in admins
+  providers: [{ provide: APP_INTERCEPTOR, useClass: AuditInterceptor }],
   imports: [
     AdminHealthModule,
     AuthModule,

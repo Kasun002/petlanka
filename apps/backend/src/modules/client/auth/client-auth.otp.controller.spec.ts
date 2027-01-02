@@ -40,6 +40,30 @@ describe('ClientAuthController OTP', () => {
     });
   });
 
+  it.each([
+    [{ phone: '0771234567' }, { phone: '+94771234567' }],
+    [{ phone: '94771234567' }, { phone: '+94771234567' }],
+    [{ email: 'A.Person@PetLanka.lk' }, { email: 'a.person@petlanka.lk' }],
+  ])('treats %p as %p', async (body, where) => {
+    prismaMock.user.upsert.mockResolvedValue({ id: 'user-1' });
+    await request(app.getHttpServer()).post('/v1/client/auth/otp/request').send(body).expect(201);
+    expect(prismaMock.user.upsert).toHaveBeenCalledWith({ where, create: where, update: {} });
+  });
+
+  it('sends and logs no code in production', async () => {
+    const env = process.env['NODE_ENV'];
+    process.env['NODE_ENV'] = 'production';
+    try {
+      await request(app.getHttpServer())
+        .post('/v1/client/auth/otp/request')
+        .send({ phone: '+94771234567' })
+        .expect(503);
+    } finally {
+      process.env['NODE_ENV'] = env;
+    }
+    expect(authMock.generateOtp).not.toHaveBeenCalled();
+  });
+
   // ─── POST /v1/client/auth/otp/verify ───────────────────────────────────────
 
   describe('POST /v1/client/auth/otp/verify', () => {

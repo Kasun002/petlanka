@@ -4,9 +4,10 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  ServiceUnavailableException,
   UnauthorizedException,
   UseGuards, Logger } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { identifierWhere } from '../../auth/identifier';
 import { AuthService } from '../../auth/auth.service';
 import { JwtGuard } from '../../auth/guards/jwt.guard';
@@ -24,6 +25,9 @@ import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { UsersService } from '../../users/users.service';
 import { PrismaService } from '../../../prisma/prisma.service';
 
+// generous: many people can share one mobile carrier address
+const REFRESH_LIMIT = { default: { limit: 300, ttl: 15 * 60 * 1000 } };
+
 @Controller({ path: 'client/auth', version: '1' })
 export class ClientAuthController {
   private readonly logger = new Logger(ClientAuthController.name);
@@ -37,6 +41,10 @@ export class ClientAuthController {
   @Post('otp/request')
   @UseGuards(ThrottlerGuard)
   async requestOtp(@Body() dto: RequestOtpDto): Promise<OtpRequestResponse> {
+    // there is no SMS or email sender yet, and a code must never reach production logs
+    const production = process.env['NODE_ENV'] === 'production';
+    if (production) throw new ServiceUnavailableException('Sign-in codes cannot be sent yet');
+
     const where = identifierWhere(dto);
     const user = await this.prisma.user.upsert({
       where,
@@ -59,7 +67,7 @@ export class ClientAuthController {
     if (!valid) throw new UnauthorizedException('Invalid or expired OTP');
 
     const user = await this.prisma.user.findUnique({ where });
-    if (!user) throw new UnauthorizedException();
+    if (!user || user.isActive === false) throw new UnauthorizedException();
 
     const tokens = await this.auth.issueTokens(user.id, 'client');
     return { ...tokens, isNewUser: !user.fullName };
@@ -76,6 +84,8 @@ export class ClientAuthController {
   }
 
   @Post('refresh')
+  @UseGuards(ThrottlerGuard)
+  @Throttle(REFRESH_LIMIT)
   async refresh(@Body() dto: RefreshTokenDto): Promise<AuthTokens> {
     return this.auth.refreshTokens(dto.refreshToken, 'client');
   }

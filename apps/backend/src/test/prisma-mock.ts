@@ -27,6 +27,7 @@ const mock = {
     update: jest.fn(),
     updateMany: jest.fn(),
     count: jest.fn(),
+    deleteMany: jest.fn(),
   },
   pet: {
     findMany: jest.fn(),
@@ -58,6 +59,9 @@ const mock = {
     count: jest.fn(),
     updateMany: jest.fn(),
   },
+  auditLog: {
+    create: jest.fn(),
+  },
   setting: {
     findUnique: jest.fn(),
     upsert: jest.fn(),
@@ -68,6 +72,7 @@ const mock = {
     findUnique: jest.fn(),
     update: jest.fn(),
     updateMany: jest.fn(),
+    deleteMany: jest.fn(),
   },
 };
 

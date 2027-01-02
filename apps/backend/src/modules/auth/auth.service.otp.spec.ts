@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { AuthService } from './auth.service';
+import { hashOtp } from './otp-hash';
 import { prismaMock, prismaMockProvider } from '../../test/prisma-mock';
 import { jwtMockProvider } from '../../test/jwt-mock';
 
@@ -25,12 +26,12 @@ describe('AuthService OTP and admin credentials', () => {
       expect(code).toMatch(/^\d{6}$/);
     });
 
-    it('stores a bcrypt hash, not plaintext', async () => {
+    it('stores a keyed hash, not plaintext', async () => {
       prismaMock.otpCode.create.mockResolvedValue({});
       const code = await service.generateOtp('user-1');
       const stored: string = prismaMock.otpCode.create.mock.calls[0][0].data.code;
       expect(stored).not.toBe(code);
-      expect(await bcrypt.compare(code, stored)).toBe(true);
+      expect(stored).toBe(hashOtp(code));
     });
 
     it('sets expiresAt ~5 minutes from now', async () => {
@@ -54,7 +55,7 @@ describe('AuthService OTP and admin credentials', () => {
   describe('verifyOtp', () => {
     const makeOtp = (overrides: object = {}): object => ({
       id: 'otp-1',
-      code: bcrypt.hashSync('123456', 10),
+      code: hashOtp('123456'),
       expiresAt: new Date(Date.now() + 60_000),
       usedAt: null,
       ...overrides,
